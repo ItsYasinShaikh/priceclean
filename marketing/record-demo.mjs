@@ -1,11 +1,16 @@
-// Records the 30-second PriceClean product demo with Playwright + Chrome.
+// Records the PriceClean demo with Playwright + Chrome, then prepares the
+// 30-second silent base master and a timeline of every click for the editor.
 //
 // Usage (from the priceclean folder):
 //   npm run preview -- --port 4173 --strictPort      # in another terminal
 //   npm i --no-save playwright-core
-//   node marketing/record-demo.mjs
+//   node marketing/record-demo.mjs                   # records + builds base master
+//   node marketing/build-video.mjs                   # captions, music, vertical cut
 //
-// Output: marketing/priceclean-demo.webm (raw) and marketing/priceclean-demo.mp4 (H.264, if ffmpeg is installed).
+// Outputs:
+//   marketing/raw/capture.webm              raw Playwright capture
+//   marketing/raw/base-1440x810.mp4         30 s silent, 30 fps H.264 master
+//   marketing/raw/timeline.json             click + marker times in final seconds
 
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -14,15 +19,25 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, '..');
 const RAW_DIR = path.join(HERE, 'raw');
 const BASE = process.env.DEMO_URL || 'http://localhost:4173';
 const SIZE = { width: 1440, height: 810 };
+const TARGET_SECONDS = 30;
 
 fs.rmSync(RAW_DIR, { recursive: true, force: true });
 fs.mkdirSync(RAW_DIR, { recursive: true });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const clicks = [];
+const marks = [];
+const startedAt = Date.now();
+const now = () => (Date.now() - startedAt) / 1000;
+const mark = (label) => {
+  const t = now();
+  marks.push({ label, t });
+  console.log(`${t.toFixed(1).padStart(5)}s  ${label}`);
+};
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const context = await browser.newContext({
@@ -85,9 +100,6 @@ await context.addInitScript(() => {
 const page = await context.newPage();
 const downloadPromise = new Promise((resolve) => page.once('download', resolve));
 
-const startedAt = Date.now();
-const mark = (label) => console.log(`${((Date.now() - startedAt) / 1000).toFixed(1).padStart(5)}s  ${label}`);
-
 let cursor = { x: 1040, y: 430 };
 await page.mouse.move(cursor.x, cursor.y);
 
@@ -120,18 +132,12 @@ async function glideTo(locator, { duration = 550, settle = 220 } = {}) {
   return target;
 }
 
-async function press(locator, { duration = 520, settle = 220 } = {}) {
+async function press(locator, { duration = 440, settle = 160, label = 'click' } = {}) {
   await glideTo(locator, { duration, settle });
   await page.mouse.down();
-  await sleep(80);
+  clicks.push({ label, t: now() });
+  await sleep(70);
   await page.mouse.up();
-}
-
-async function clickStepper(label, nextSelector) {
-  await scrollToY(0, 420);
-  await sleep(100);
-  await press(stepper(label), { duration: 360, settle: 120 });
-  await page.locator(nextSelector).first().waitFor({ timeout: 5000 });
 }
 
 async function scrollToY(targetY, duration = 520) {
@@ -143,8 +149,8 @@ async function scrollToY(targetY, duration = 520) {
         const startY = window.scrollY;
         const t0 = performance.now();
         const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-        const tick = (now) => {
-          const p = Math.min(1, (now - t0) / d);
+        const tick = (nowMs) => {
+          const p = Math.min(1, (nowMs - t0) / d);
           window.scrollTo(0, startY + (y - startY) * ease(p));
           if (p < 1) requestAnimationFrame(tick);
           else resolve();
@@ -169,16 +175,24 @@ async function scrollToBottomOf(locator, marginBottom = 104, duration = 450) {
 const byRole = (role, name) => page.getByRole(role, { name });
 const stepper = (label) => page.locator('nav[aria-label="PriceClean steps"] button').filter({ hasText: label });
 
+async function clickStepper(label, nextSelector) {
+  await scrollToY(0, 420);
+  await sleep(100);
+  await press(stepper(label), { duration: 360, settle: 120, label: `step:${label}` });
+  await page.locator(nextSelector).first().waitFor({ timeout: 5000 });
+}
+
+let rawPath = null;
 try {
   // ---------------------------------------------------------------- 1 · landing
   await page.goto(BASE, { waitUntil: 'networkidle' });
   mark('landing loaded');
   await sleep(1100);
-  // rest cursor on empty spot, then glide to Load Sample Data in the header
+  // rest cursor on an empty spot, then glide to Load Sample Data in the header
   await page.mouse.move(1000, 430);
   cursor = { x: 1000, y: 430 };
   await sleep(150);
-  await press(byRole('button', 'Load Sample Data').first(), { duration: 700, settle: 220 });
+  await press(byRole('button', 'Load Sample Data').first(), { duration: 700, settle: 220, label: 'load-sample' });
   await page.locator('#header-row-select').waitFor();
   mark('sample loaded → Step 2');
   await sleep(350);
@@ -204,7 +218,7 @@ try {
 
   await scrollToTopOf(page.locator('.card').filter({ hasText: 'Auto-skip blank' }).last(), 86, 520);
   await sleep(250);
-  await press(byRole('button', /Inspect skipped/), { duration: 360, settle: 140 });
+  await press(byRole('button', /Inspect skipped/), { duration: 360, settle: 140, label: 'inspect-skipped' });
   mark('inspect skipped opened');
   await sleep(1200);
 
@@ -216,7 +230,7 @@ try {
   // ---------------------------------------------------------------- 4 · apply +7%
   const continueToRules = byRole('button', /Continue to Price Rules/);
   await scrollToBottomOf(continueToRules, 104, 450);
-  await press(continueToRules, { duration: 380, settle: 160 });
+  await press(continueToRules, { duration: 380, settle: 160, label: 'continue-rules' });
   await page.locator('#rule-percent').waitFor();
   mark('Step 3 price rules');
   await sleep(350);
@@ -224,10 +238,10 @@ try {
   const bulkCard = page.locator('.card').filter({ hasText: 'Bulk pricing rules' }).first();
   await scrollToTopOf(bulkCard, 74, 450);
   await sleep(150);
-  await press(byRole('button', /Reset rules/), { duration: 380, settle: 150 });
+  await press(byRole('button', /Reset rules/), { duration: 380, settle: 150, label: 'reset-rules' });
   mark('rules reset to 0%');
   await sleep(500);
-  await press(byRole('button', '+7%', { exact: true }), { duration: 420, settle: 180 });
+  await press(byRole('button', '+7%', { exact: true }), { duration: 420, settle: 180, label: 'hike-7' });
   mark('+7% applied');
   await sleep(350);
 
@@ -239,14 +253,14 @@ try {
   // ---------------------------------------------------------------- 5 · export CSV
   const reviewExport = byRole('button', /Review & Export/);
   await scrollToBottomOf(reviewExport, 104, 450);
-  await press(reviewExport, { duration: 380, settle: 160 });
+  await press(reviewExport, { duration: 380, settle: 160, label: 'review-export' });
   await page.locator('#vendor-name').waitFor();
   mark('Step 4 export');
   await sleep(400);
 
   await scrollToTopOf(page.getByText('2 · Export options').first(), 90, 560);
   await sleep(300);
-  await press(byRole('button', /Download CSV/), { duration: 420, settle: 180 });
+  await press(byRole('button', /Download CSV/), { duration: 420, settle: 180, label: 'download-csv' });
 
   const download = await Promise.race([downloadPromise, sleep(4000).then(() => null)]);
   mark(`CSV downloaded${download ? ` (${download.suggestedFilename()})` : ' (download event not seen)'}`);
@@ -261,77 +275,69 @@ try {
   await sleep(500);
   mark('recording finished');
 } finally {
-  const rawPath = await page.video().path().catch(() => null);
+  rawPath = await page.video().path().catch(() => null);
   await context.close();
   await browser.close();
-
-  if (rawPath && fs.existsSync(rawPath)) {
-    const webmOut = path.join(HERE, 'priceclean-demo.webm');
-    fs.copyFileSync(rawPath, webmOut);
-    console.log('raw video:', webmOut, `${(fs.statSync(webmOut).size / 1024 / 1024).toFixed(2)} MB`);
-
-    try {
-      const mp4Out = path.join(HERE, 'priceclean-demo.mp4');
-      const rawDuration = Number(
-        execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', webmOut])
-          .toString()
-          .trim(),
-      );
-      // Trim to a crisp 30-second clip by gently speeding up the paced recording.
-      const TARGET = 30;
-      const speed = rawDuration > TARGET + 0.4 ? rawDuration / TARGET : 1;
-      const videoFilter = `${speed > 1 ? `setpts=PTS/${speed.toFixed(5)},` : ''}fps=30`;
-      execFileSync(
-        'ffmpeg',
-        [
-          '-y',
-          '-i',
-          webmOut,
-          '-vf',
-          videoFilter,
-          '-t',
-          String(TARGET),
-          '-c:v',
-          'libx264',
-          '-preset',
-          'slow',
-          '-crf',
-          '20',
-          '-pix_fmt',
-          'yuv420p',
-          '-movflags',
-          '+faststart',
-          '-an',
-          mp4Out,
-        ],
-        { stdio: 'pipe' },
-      );
-      const finalDuration = Number(
-        execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', mp4Out])
-          .toString()
-          .trim(),
-      );
-      console.log(
-        `mp4 video: ${mp4Out} ${(fs.statSync(mp4Out).size / 1024 / 1024).toFixed(2)} MB (${finalDuration.toFixed(1)}s, ${speed.toFixed(2)}x)`,
-      );
-      // Poster frame for sharing: the clean landing hero (brand, trust badge, headline, stepper).
-      try {
-        const posterAt = Math.min(finalDuration - 1, speed > 1 ? 2.02 : 2.5);
-        execFileSync(
-          'ffmpeg',
-          ['-y', '-ss', String(posterAt), '-i', mp4Out, '-frames:v', '1', '-q:v', '2', path.join(HERE, 'priceclean-demo-poster.jpg')],
-          { stdio: 'pipe' },
-        );
-        console.log('poster:   ', path.join(HERE, 'priceclean-demo-poster.jpg'));
-      } catch {
-        console.warn('poster frame could not be extracted');
-      }
-    } catch (error) {
-      console.warn('ffmpeg conversion failed:', error.message);
-    }
-  } else {
-    console.warn('No raw video was produced.');
-  }
 }
 
-void ROOT;
+if (!rawPath || !fs.existsSync(rawPath)) {
+  throw new Error('No raw video was produced.');
+}
+
+const capturePath = path.join(RAW_DIR, 'capture.webm');
+fs.copyFileSync(rawPath, capturePath);
+fs.rmSync(rawPath, { force: true });
+
+const rawDuration = Number(
+  execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', capturePath])
+    .toString()
+    .trim(),
+);
+const speed = rawDuration > TARGET_SECONDS + 0.4 ? rawDuration / TARGET_SECONDS : 1;
+console.log(`raw capture: ${rawDuration.toFixed(2)}s → pacing at ${speed.toFixed(3)}x`);
+
+// 30-second silent base master (still perfect quality for the caption/audio pass).
+const basePath = path.join(RAW_DIR, 'base-1440x810.mp4');
+const videoFilter = `${speed > 1 ? `setpts=PTS/${speed.toFixed(5)},` : ''}fps=30`;
+execFileSync(
+  'ffmpeg',
+  [
+    '-y',
+    '-i',
+    capturePath,
+    '-vf',
+    videoFilter,
+    '-t',
+    String(TARGET_SECONDS),
+    '-an',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'medium',
+    '-crf',
+    '16',
+    '-pix_fmt',
+    'yuv420p',
+    '-movflags',
+    '+faststart',
+    basePath,
+  ],
+  { stdio: 'pipe' },
+);
+
+// The recorder can start a few frames before startedAt; clicks are logged on mouse-down.
+const CAPTURE_LAG_SECONDS = 0.12;
+const toFinal = (rawT) => Math.min(TARGET_SECONDS, Math.max(0, (rawT + CAPTURE_LAG_SECONDS) / speed));
+const timeline = {
+  rawDuration,
+  speed,
+  targetSeconds: TARGET_SECONDS,
+  clicks: clicks.map((c) => ({ label: c.label, t: Number(toFinal(c.t).toFixed(3)), rawT: Number(c.t.toFixed(3)) })),
+  marks: marks.map((m) => ({ label: m.label, t: Number(toFinal(m.t).toFixed(3)), rawT: Number(m.t.toFixed(3)) })),
+};
+fs.writeFileSync(path.join(RAW_DIR, 'timeline.json'), JSON.stringify(timeline, null, 2));
+
+console.log('base master:', basePath);
+console.log('timeline:   ', path.join(RAW_DIR, 'timeline.json'));
+for (const c of timeline.clicks) console.log(`  click ${c.t.toFixed(2).padStart(5)}s  ${c.label}`);
+console.log('next: node marketing/build-video.mjs');

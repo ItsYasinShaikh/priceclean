@@ -4,13 +4,32 @@
 
 There is **no backend, no database, no account and no AI API**. Every file is read locally with JavaScript; nothing is uploaded anywhere. Saved supplier templates live in your browser's `localStorage`.
 
+**Live app:** [priceclean.vercel.app](https://priceclean.vercel.app)
+
 ---
 
 ## Demo (30 seconds)
 
 [![PriceClean — messy supplier list to store-ready CSV](marketing/priceclean-demo-poster.jpg)](marketing/priceclean-demo.mp4)
 
-**Load Sample Data → messy sheet → apply +7% → export clean CSV.** The 1440×810, 30-second clip is [`marketing/priceclean-demo.mp4`](marketing/priceclean-demo.mp4); the poster frame is [`marketing/priceclean-demo-poster.jpg`](marketing/priceclean-demo-poster.jpg). It can be re-recorded against the production build with [`marketing/record-demo.mjs`](marketing/record-demo.mjs) (see the header of that file for usage).
+**Load Sample Data → messy sheet → apply +7% → export clean CSV.**
+
+| Cut | File | Notes |
+| --- | --- | --- |
+| Landscape | [`marketing/priceclean-demo.mp4`](marketing/priceclean-demo.mp4) | 1440×900, 30 fps, 30.0 s, burned-in caption band, original soundtrack + click and download SFX |
+| Vertical 9:16 | [`marketing/priceclean-demo-vertical.mp4`](marketing/priceclean-demo-vertical.mp4) | 1080×1920, same 30 s timeline framed with step pills, headlines and the live app window |
+| Posters | [`priceclean-demo-poster.jpg`](marketing/priceclean-demo-poster.jpg) · [`priceclean-demo-poster-vertical.jpg`](marketing/priceclean-demo-poster-vertical.jpg) | Hero frames from each cut |
+
+The music and sound effects are synthesised in code (`marketing/build-video.mjs`), so there are no third-party audio licences involved. To rebuild from scratch against the production build:
+
+```bash
+npm run preview -- --port 4173 --strictPort   # terminal 1
+npm i --no-save playwright-core               # Chromium capture (needs Chrome + ffmpeg on PATH)
+node marketing/record-demo.mjs                # records raw capture + base master + timeline.json
+node marketing/build-video.mjs                # overlays, soundtrack, landscape + vertical cuts, posters
+```
+
+Cue timings live in the `cueDefs` table at the top of `marketing/build-video.mjs`. They are pinned to the measured click times (below), so after re-recording check the logged cue windows before publishing.
 
 ---
 
@@ -94,6 +113,8 @@ The repo includes a `vercel.json` with framework `vite`, build command `npm run 
 - **Dashboard:** import the repository at [vercel.com/new](https://vercel.com/new) — Vercel auto-detects Vite; no environment variables needed — or
 - **CLI:** `npm i -g vercel && vercel` from this folder.
 
+The app is deployed at **[priceclean.vercel.app](https://priceclean.vercel.app)** (Vercel project `priceclean`, production deploy from this folder with the Vercel CLI).
+
 It is a static site: any static host (Netlify, Cloudflare Pages, GitHub Pages, S3) works the same way. There is no API, database or secret to configure.
 
 ## Privacy
@@ -128,6 +149,10 @@ priceclean/
       ├─ sample.ts             built-in messy sample supplier list
       ├─ templates.ts          localStorage template persistence
       └─ text.ts               slugify, SKU/name normalizers, small helpers
+marketing/
+   ├─ record-demo.mjs             Playwright recorder → 30 s base master + click timeline
+   ├─ build-video.mjs             captions, original soundtrack, landscape + vertical cuts, posters
+   └─ priceclean-demo*.mp4/.jpg   published demo assets (raw intermediates are git-ignored)
 ```
 
 `scripts/logic.test.ts` is a dependency-light assertion suite for the parsing/pricing/export logic:

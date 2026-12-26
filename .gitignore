@@ -7,3 +7,5 @@ dist-ssr
 # Raw recording intermediates (the final mp4 + poster are committed)
 marketing/raw/
 marketing/priceclean-demo.webm
+
+.vercel
