@@ -579,7 +579,7 @@ function buildLandscape(soundtrackPath, outPath) {
       '-preset',
       'slow',
       '-crf',
-      '18',
+      '25', // screen content at 1440x900 stays crisp and keeps the committed file around 3.5 MB
       '-pix_fmt',
       'yuv420p',
       '-movflags',
