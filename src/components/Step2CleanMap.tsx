@@ -5,8 +5,8 @@ import {
   Bookmark,
   ChevronDown,
   MapPin,
+  RefreshCw,
   Save,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import {
@@ -21,7 +21,7 @@ import {
 } from '../types';
 import type { SkippedRow } from '../lib/table';
 import { formatMoney, ROUNDING_OPTIONS } from '../lib/pricing';
-import { Notice, SectionHeading, Switch } from './ui';
+import { IssueBadges, Notice, SectionHeading, Switch } from './ui';
 
 interface Step2Props {
   source: LoadedSource;
@@ -137,9 +137,9 @@ function HeaderRowPicker({
   if (value >= selectLimit) selectIndices.push(value);
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-[#FBFAF6] p-3.5 sm:flex-row sm:items-end">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="min-w-0 flex-1">
-        <label htmlFor="header-row-select" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">
+        <label htmlFor="header-row-select" className="label">
           Header row
         </label>
         <select
@@ -157,7 +157,7 @@ function HeaderRowPicker({
       </div>
       <div className="flex items-end gap-2">
         <div>
-          <label htmlFor="header-row-number" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">
+          <label htmlFor="header-row-number" className="label">
             Or row #
           </label>
           <input
@@ -179,7 +179,7 @@ function HeaderRowPicker({
             className="field num mt-1.5 w-[86px] bg-white text-center"
           />
         </div>
-        <span className="pb-2.5 text-xs font-medium text-ink-muted">of {rows.length.toLocaleString()}</span>
+        <span className="num pb-2.5 text-xs font-medium text-ink-muted">of {rows.length.toLocaleString()}</span>
       </div>
     </div>
   );
@@ -249,10 +249,10 @@ export function Step2CleanMap({
         }
       />
 
-      <div className="card space-y-5 p-4 sm:p-5">
+      <div className="card overflow-hidden">
         {source.sheets.length > 1 ? (
-          <div>
-            <label htmlFor="mapping-sheet" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">
+          <div className="border-b border-line p-4 sm:p-5">
+            <label htmlFor="mapping-sheet" className="label">
               Worksheet to use
             </label>
             <select
@@ -273,34 +273,40 @@ export function Step2CleanMap({
           </div>
         ) : null}
 
-        <div>
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[11px] font-extrabold uppercase tracking-[0.13em] text-ink-muted">
-              1 · Header row
-            </h3>
+        <div className="p-4 sm:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span
+                className="num flex h-5 w-5 items-center justify-center rounded border border-line bg-paper text-[11px] font-bold text-ink-soft"
+                aria-hidden="true"
+              >
+                1
+              </span>
+              <h3 className="text-sm font-extrabold text-ink">Header row</h3>
+            </div>
             <span className="text-xs font-medium text-ink-muted">
               Rows above the header are ignored as titles or notes.
             </span>
           </div>
           <HeaderRowPicker rows={rows} value={headerRowIndex} onChange={onHeaderRowChange} />
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[11px] font-bold text-ink-muted">
-              Row {headerRowIndex + 1} columns:
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-xs font-bold text-ink-muted">
+              Row <span className="num">{headerRowIndex + 1}</span> columns:
             </span>
             {visibleLabels.map((label, index) => (
               <span
                 key={`${label}-${index}`}
-                className="inline-flex max-w-[230px] items-center gap-1.5 truncate rounded-md border border-line bg-white px-2 py-1 text-[11px] font-semibold text-ink-soft"
+                className="inline-flex max-w-[230px] items-center gap-1.5 truncate rounded-md border border-line bg-paper/60 px-2 py-1 text-[11px] font-semibold text-ink-soft"
                 title={label}
               >
-                <span className="num text-[10px] font-extrabold text-pine-700">{columnLetter(index)}</span>
+                <span className="num text-[10.5px] font-extrabold text-pine-700">{columnLetter(index)}</span>
                 <span className="truncate">{label || `Column ${index + 1}`}</span>
               </span>
             ))}
             {columnLabels.length > 14 ? (
               <button
                 type="button"
-                className="text-[11px] font-bold text-pine-700 underline decoration-pine-300 underline-offset-2 hover:text-pine-900"
+                className="rounded text-[11px] font-bold text-pine-700 underline decoration-pine-300 underline-offset-2 hover:text-pine-900"
                 onClick={() => setShowAllColumns((value) => !value)}
               >
                 {showAllColumns ? 'Show fewer' : `+${columnLabels.length - 14} more columns`}
@@ -309,37 +315,44 @@ export function Step2CleanMap({
           </div>
         </div>
 
-        <div className="h-px bg-line" aria-hidden="true" />
-
-        <div>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.13em] text-ink-muted">
-                2 · Column mapping
-              </h3>
-              <p className="mt-1 text-xs font-medium text-ink-muted">
-                {mappedCount} of 7 fields mapped from {columnCount} source column{columnCount === 1 ? '' : 's'}.
-              </p>
+        <div className="border-t border-line">
+          <div className="p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className="num flex h-5 w-5 items-center justify-center rounded border border-line bg-paper text-[11px] font-bold text-ink-soft"
+                    aria-hidden="true"
+                  >
+                    2
+                  </span>
+                  <h3 className="text-sm font-extrabold text-ink">Column mapping</h3>
+                </div>
+                <p className="mt-1 text-xs font-medium text-ink-muted">
+                  <span className="num">{mappedCount}</span> of <span className="num">7</span> fields mapped from{' '}
+                  <span className="num">{columnCount}</span> source column{columnCount === 1 ? '' : 's'}.
+                </p>
+              </div>
+              <button type="button" className="btn-secondary px-3 py-2 text-xs" onClick={onAutoMap}>
+                <RefreshCw className="h-3.5 w-3.5 text-pine-700" aria-hidden="true" />
+                Re-detect columns
+              </button>
             </div>
-            <button type="button" className="btn-secondary px-3 py-2 text-xs" onClick={onAutoMap}>
-              <Sparkles className="h-3.5 w-3.5 text-pine-700" aria-hidden="true" />
-              Re-detect columns
-            </button>
+
+            {requiredMissing ? (
+              <Notice tone="warning" className="mt-3">
+                Map both <strong>Product Name</strong> and <strong>Cost / Price</strong> to unlock price rules and export.
+                SKU is optional, but rows without one will be flagged.
+              </Notice>
+            ) : null}
+            {duplicateColumns.size > 0 ? (
+              <Notice tone="warning" className="mt-3">
+                One source column is mapped to more than one field. That works, but double-check it's intentional.
+              </Notice>
+            ) : null}
           </div>
 
-          {requiredMissing ? (
-            <Notice tone="warning" className="mb-3">
-              Map both <strong>Product Name</strong> and <strong>Cost / Price</strong> to unlock price rules and export.
-              SKU is optional, but rows without one will be flagged.
-            </Notice>
-          ) : null}
-          {duplicateColumns.size > 0 ? (
-            <Notice tone="warning" className="mb-3">
-              One source column is mapped to more than one field. That works, but double-check it's intentional.
-            </Notice>
-          ) : null}
-
-          <div className="grid gap-2.5 md:grid-cols-2">
+          <div className="grid border-t border-line md:grid-cols-2">
             {FIELD_ORDER.map((field) => {
               const col = mapping[field];
               const required = field === 'name' || field === 'price';
@@ -349,12 +362,12 @@ export function Step2CleanMap({
               return (
                 <div
                   key={field}
-                  className={`rounded-xl border p-3.5 transition-colors ${
+                  className={`border-b border-line p-4 last:border-b-0 md:odd:border-r md:odd:border-line ${
                     isDuplicate
-                      ? 'border-amber-200 bg-amber-50/40'
+                      ? 'bg-amber-50/40'
                       : required && col === null
-                        ? 'border-coral-200 bg-coral-50/30'
-                        : 'border-line bg-white'
+                        ? 'bg-coral-50/40'
+                        : 'bg-surface'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -364,17 +377,11 @@ export function Step2CleanMap({
                       </label>
                       <p className="mt-0.5 text-[11.5px] leading-snug text-ink-muted">{FIELD_HELP[field]}</p>
                     </div>
-                    {required ? (
-                      col === null ? (
-                        <span className="badge-red shrink-0">Required</span>
-                      ) : (
-                        <span className="badge-green shrink-0">Required</span>
-                      )
+                    {required && col === null ? (
+                      <span className="badge-red shrink-0">Required</span>
                     ) : field === 'sku' && col === null ? (
                       <span className="badge-amber shrink-0">Recommended</span>
-                    ) : (
-                      <span className="badge-neutral shrink-0">Optional</span>
-                    )}
+                    ) : null}
                   </div>
                   <select
                     id={selectId}
@@ -383,7 +390,7 @@ export function Step2CleanMap({
                       const value = event.target.value;
                       onMappingChange(field, value === '' ? null : Number(value));
                     }}
-                    className={`field-sm mt-2.5 w-full bg-white ${isDuplicate ? 'border-amber-300' : ''}`}
+                    className={`field-sm mt-2.5 w-full bg-white ${isDuplicate ? 'border-amber-500' : ''}`}
                   >
                     <option value="">— Not mapped —</option>
                     {columnLabels.map((label, index) => (
@@ -415,7 +422,7 @@ export function Step2CleanMap({
               />
               <div>
                 <p className="text-[13px] font-extrabold text-ink">Auto-skip blank, section &amp; subtotal rows</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
+                <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-ink-muted">
                   Ignores empty rows, section headings (like “---SECTION A---”) and lines labelled Subtotal, Grand
                   Total, Total Amount and similar. Turn off to keep every row in the data set.
                 </p>
@@ -437,7 +444,7 @@ export function Step2CleanMap({
               >
                 Inspect skipped ({skipSubtotals ? skipped.length : 0})
                 <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${showSkipped ? 'rotate-180' : ''}`}
+                  className={`h-3.5 w-3.5 transition-transform duration-150 ${showSkipped ? 'rotate-180' : ''}`}
                   aria-hidden="true"
                 />
               </button>
@@ -445,7 +452,10 @@ export function Step2CleanMap({
           </div>
 
           {showSkipped && skipSubtotals ? (
-            <div id="skipped-rows-panel" className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
+            <div
+              id="skipped-rows-panel"
+              className="rounded-lg border border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/70 p-3.5"
+            >
               <p className="text-xs font-bold leading-relaxed text-amber-700">
                 These rows are skipped from cleaning, pricing and export. Turn off auto-skip above to include them.
               </p>
@@ -454,11 +464,11 @@ export function Step2CleanMap({
                   Nothing was skipped — no blank, section or subtotal rows were found below the header.
                 </p>
               ) : (
-                <ul className="scroll-slim mt-2.5 max-h-52 space-y-1.5 overflow-auto pr-1">
+                <ul className="scroll-slim mt-2 max-h-52 overflow-auto pr-1">
                   {skipped.slice(0, 100).map((row) => (
                     <li
                       key={`${row.rowIndex}-${row.reason}`}
-                      className="flex items-start gap-2.5 rounded-lg bg-white/80 px-2.5 py-1.5 text-xs"
+                      className="flex items-start gap-2.5 border-t border-amber-200/70 px-1 py-2 text-xs first:border-t-0"
                     >
                       <span className="num w-14 shrink-0 font-bold text-ink-muted">Row {row.sourceRowNumber}</span>
                       <span className={row.reason === 'blank' ? 'badge-neutral shrink-0' : 'badge-amber shrink-0'}>
@@ -486,13 +496,12 @@ export function Step2CleanMap({
 
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-3 pt-4 sm:px-5">
           <div>
-            <h3 className="font-display text-xl font-semibold tracking-tight text-ink">Cleaned preview</h3>
+            <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-ink">Cleaned preview</h3>
             <p className="mt-0.5 text-xs font-medium text-ink-muted">
               {normalized.length.toLocaleString()} row{normalized.length === 1 ? '' : 's'} after skipping · {flaggedSummary}
               {normalized.length > previewLimit ? ` · showing first ${previewLimit}` : ''}
             </p>
           </div>
-          <span className="badge-neutral">Price strings cleaned</span>
         </div>
 
         {normalized.length === 0 ? (
@@ -535,7 +544,7 @@ export function Step2CleanMap({
                         {priceBad ? (
                           <span className="inline-flex flex-col items-end">
                             <span className="text-[12.5px]">{row.rawPrice || '(empty)'}</span>
-                            <span className="text-[10px] font-bold uppercase tracking-wide text-coral-500">Not numeric</span>
+                            <span className="text-[10.5px] font-bold text-coral-600">Not numeric</span>
                           </span>
                         ) : (
                           formatMoney(row.basePrice as number)
@@ -547,26 +556,7 @@ export function Step2CleanMap({
                         {row.issues.length === 0 ? (
                           <span className="badge-green">Clean</span>
                         ) : (
-                          <span className="inline-flex flex-wrap gap-1">
-                            {row.issues.map((issue) => (
-                              <span
-                                key={issue}
-                                className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-bold leading-none ${
-                                  issue === 'bad-price' || issue === 'missing-name'
-                                    ? 'bg-coral-50 text-coral-700 ring-1 ring-inset ring-coral-100'
-                                    : 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200'
-                                }`}
-                              >
-                                {issue === 'bad-price'
-                                  ? 'Bad price'
-                                  : issue === 'missing-name'
-                                    ? 'Missing name'
-                                    : issue === 'missing-sku'
-                                      ? 'Missing SKU'
-                                      : 'Duplicate SKU'}
-                              </span>
-                            ))}
-                          </span>
+                          <IssueBadges issues={row.issues} />
                         )}
                       </td>
                     </tr>
@@ -577,24 +567,42 @@ export function Step2CleanMap({
           </div>
         )}
         {normalized.length > previewLimit ? (
-          <p className="border-t border-line bg-[#FBFAF6] px-4 py-2.5 text-xs font-medium text-ink-muted sm:px-5">
-            Showing the first {previewLimit} of {normalized.length.toLocaleString()} rows. All rows flow into Step 3,
-            where you can search and edit inline.
+          <p className="border-t border-line bg-[#FAF9F5] px-4 py-2.5 text-xs font-medium text-ink-muted sm:px-5">
+            Showing the first <span className="num">{previewLimit}</span> of{' '}
+            <span className="num">{normalized.length.toLocaleString()}</span> rows. All rows flow into Step 3, where you
+            can search and edit inline.
           </p>
         ) : null}
         {flaggedRows > 0 ? (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line bg-amber-50/40 px-4 py-2.5 text-[11.5px] font-semibold text-amber-700 sm:px-5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-amber-200 bg-amber-50/60 px-4 py-2.5 text-[11.5px] font-semibold text-amber-700 sm:px-5">
             <span className="font-extrabold">Issue breakdown</span>
-            {issues['missing-sku'] > 0 ? <span>{issues['missing-sku']} missing SKU</span> : null}
-            {issues['bad-price'] > 0 ? <span>{issues['bad-price']} bad price</span> : null}
-            {issues['missing-name'] > 0 ? <span>{issues['missing-name']} missing name</span> : null}
-            {issues['duplicate-sku'] > 0 ? <span>{issues['duplicate-sku']} duplicate SKU row{issues['duplicate-sku'] === 1 ? '' : 's'}</span> : null}
+            {issues['missing-sku'] > 0 ? (
+              <span>
+                <span className="num">{issues['missing-sku']}</span> missing SKU
+              </span>
+            ) : null}
+            {issues['bad-price'] > 0 ? (
+              <span>
+                <span className="num">{issues['bad-price']}</span> bad price
+              </span>
+            ) : null}
+            {issues['missing-name'] > 0 ? (
+              <span>
+                <span className="num">{issues['missing-name']}</span> missing name
+              </span>
+            ) : null}
+            {issues['duplicate-sku'] > 0 ? (
+              <span>
+                <span className="num">{issues['duplicate-sku']}</span> duplicate SKU row
+                {issues['duplicate-sku'] === 1 ? '' : 's'}
+              </span>
+            ) : null}
             <span className="font-medium text-ink-muted">Fix missing names and bad prices inline in Step 3.</span>
           </div>
         ) : null}
       </div>
 
-      <div className="rounded-2xl border border-line bg-[#FBFAF6] p-4 sm:p-5">
+      <div className="rounded-xl border border-line bg-[#FAF9F5] p-4 sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-xl">
             <p className="eyebrow flex items-center gap-1.5">
@@ -642,21 +650,21 @@ export function Step2CleanMap({
         </div>
 
         {templates.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-line-strong bg-white/60 px-4 py-3.5 text-xs font-medium leading-relaxed text-ink-muted">
+          <p className="mt-4 rounded-lg border border-dashed border-line-strong bg-white px-4 py-3.5 text-xs font-medium leading-relaxed text-ink-muted">
             No templates saved yet. Name this setup above — for example after your supplier — and load it in one click
             the next time you receive their price list.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+          <ul className="mt-4 divide-y divide-line overflow-hidden rounded-lg border border-line bg-white">
             {templates.map((template) => (
               <li key={template.id} className="flex flex-wrap items-center gap-3 px-3.5 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pine-50 text-pine-700">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-pine-100 bg-pine-50 text-pine-700">
                   <Bookmark className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-extrabold text-ink">{template.name}</p>
                   <p className="mt-0.5 truncate text-[11.5px] font-medium text-ink-muted">
-                    Header row {template.headerRowIndex + 1} · {ruleSummary(template)}
+                    Header row <span className="num">{template.headerRowIndex + 1}</span> · {ruleSummary(template)}
                   </p>
                 </div>
                 <div className="flex items-center gap-1">

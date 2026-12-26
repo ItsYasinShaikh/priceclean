@@ -44,8 +44,8 @@ const PERCENT_PRESETS = [5, 7, 10, 15, 35, -5];
 const ROW_RENDER_LIMIT = 150;
 
 const CELL_BASE =
-  'w-full rounded-lg border bg-white px-2.5 py-2 text-[13px] font-semibold text-ink shadow-[inset_0_1px_2px_rgba(20,35,29,0.03)] transition placeholder:font-medium placeholder:text-ink-muted/55 focus:outline-none focus:ring-2';
-const CELL_NORMAL = `${CELL_BASE} border-line-strong focus:border-pine-500 focus:ring-pine-200`;
+  'w-full rounded-lg border bg-white px-2.5 py-2 text-[13px] font-semibold text-ink transition-colors duration-150 placeholder:font-medium placeholder:text-ink-muted/55 focus:outline-none focus:ring-2';
+const CELL_NORMAL = `${CELL_BASE} border-line-strong focus:border-pine-600 focus:ring-pine-200`;
 const CELL_WARN = `${CELL_BASE} border-amber-300 bg-amber-50/55 focus:border-amber-500 focus:ring-amber-100`;
 const CELL_BAD = `${CELL_BASE} border-coral-500 bg-coral-50/65 focus:border-coral-600 focus:ring-coral-100`;
 const CELL_MANUAL = `${CELL_BASE} border-pine-400 bg-pine-50/70 font-extrabold text-pine-900 focus:border-pine-600 focus:ring-pine-200`;
@@ -170,7 +170,7 @@ export function Step3PriceRules({
       <div className="card p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pine-50 text-pine-700 ring-1 ring-pine-100">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-pine-100 bg-pine-50 text-pine-700">
               <Calculator className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
@@ -198,7 +198,7 @@ export function Step3PriceRules({
         <div className="mt-5 grid gap-5 lg:grid-cols-12 lg:gap-0">
           <div className="space-y-4 lg:col-span-4 lg:pr-5">
             <div>
-              <label htmlFor="rule-percent" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">
+              <label htmlFor="rule-percent" className="label">
                 Percentage change
               </label>
               <div className="relative mt-1.5">
@@ -220,7 +220,7 @@ export function Step3PriceRules({
                 Supplier hike or retail margin. Use a negative value for a discount, e.g. <span className="font-mono font-semibold">-5</span>.
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span className="mr-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink-muted">Quick set</span>
+                <span className="mr-0.5 text-[11px] font-bold text-ink-muted">Quick set</span>
                 {PERCENT_PRESETS.map((preset) => {
                   const active = rules.percent.trim() !== '' && Math.abs(percentValue - preset) < 1e-9;
                   return (
@@ -229,7 +229,7 @@ export function Step3PriceRules({
                       type="button"
                       aria-pressed={active}
                       onClick={() => onRulesChange({ ...rules, percent: String(preset) })}
-                      className={`num rounded-lg border px-2 py-1 text-[11.5px] font-extrabold transition ${
+                      className={`num rounded-md border px-2 py-1 text-[11.5px] font-extrabold transition-colors duration-150 ${
                         active
                           ? 'border-pine-700 bg-pine-700 text-white'
                           : 'border-line bg-white text-ink-soft hover:border-pine-300 hover:bg-pine-50'
@@ -244,7 +244,7 @@ export function Step3PriceRules({
             </div>
 
             <div>
-              <label htmlFor="rule-fixed" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">
+              <label htmlFor="rule-fixed" className="label">
                 Fixed fee addition
               </label>
               <div className="relative mt-1.5">
@@ -258,7 +258,7 @@ export function Step3PriceRules({
                   onChange={(event) => onRulesChange({ ...rules, fixed: event.target.value })}
                   className="field num pr-14 text-[15px] font-bold"
                 />
-                <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-[11px] font-extrabold uppercase tracking-wide text-ink-muted">
+                <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-[11px] font-bold text-ink-muted">
                   flat
                 </span>
               </div>
@@ -269,7 +269,7 @@ export function Step3PriceRules({
           </div>
 
           <div className="lg:col-span-4 lg:border-l lg:border-line lg:px-5">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">Rounding mode</p>
+            <p className="label">Rounding mode</p>
             <div className="mt-2 grid grid-cols-2 gap-1.5" role="group" aria-label="Rounding mode">
               {ROUNDING_OPTIONS.map((option) => {
                 const active = rules.rounding === option.value;
@@ -280,9 +280,9 @@ export function Step3PriceRules({
                     aria-pressed={active}
                     title={option.hint}
                     onClick={() => onRulesChange({ ...rules, rounding: option.value })}
-                    className={`flex min-h-[42px] items-center justify-between gap-1.5 rounded-xl border px-3 py-2 text-left text-xs font-extrabold transition ${
+                    className={`flex min-h-[42px] items-center justify-between gap-1.5 rounded-lg border px-3 py-2 text-left text-xs font-extrabold transition-colors duration-150 ${
                       active
-                        ? 'border-pine-700 bg-pine-700 text-white shadow-[0_8px_18px_-12px_rgba(15,85,63,0.9)]'
+                        ? 'border-pine-700 bg-pine-700 text-white'
                         : 'border-line bg-white text-ink-soft hover:border-pine-300 hover:bg-pine-50'
                     }`}
                   >
@@ -293,19 +293,19 @@ export function Step3PriceRules({
                   </button>
                 );
               })}
-              <div className="hidden min-h-[42px] rounded-xl border border-dashed border-line px-3 py-2 text-[11px] font-semibold leading-snug text-ink-muted sm:flex sm:items-center">
+              <div className="hidden min-h-[42px] rounded-lg border border-dashed border-line px-3 py-2 text-[11px] font-semibold leading-snug text-ink-muted sm:flex sm:items-center">
                 Charm endings round down: 1,450 → 1,449.99.
               </div>
             </div>
-            <p className="mt-2.5 rounded-lg bg-paper px-3 py-2 text-[11.5px] font-semibold leading-relaxed text-ink-soft">
-              Active rule: <span className="text-ink">{percentValue >= 0 ? '+' : ''}{percentValue}%</span>,{' '}
-              <span className="text-ink">{fixedValue >= 0 ? '+' : ''}{fixedValue}</span> flat, then{' '}
+            <p className="mt-2.5 rounded-lg border border-line bg-[#FAF9F5] px-3 py-2 text-[11.5px] font-semibold leading-relaxed text-ink-soft">
+              Active rule: <span className="num text-ink">{percentValue >= 0 ? '+' : ''}{percentValue}%</span>,{' '}
+              <span className="num text-ink">{fixedValue >= 0 ? '+' : ''}{fixedValue}</span> flat, then{' '}
               <span className="text-ink">{roundingOption.label}</span>.
             </p>
           </div>
 
           <div className="lg:col-span-4 lg:border-l lg:border-line lg:pl-5">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">SKU prefix / suffix</p>
+            <p className="label">SKU prefix / suffix</p>
             <div className="mt-2 grid grid-cols-2 gap-2.5">
               <div>
                 <label htmlFor="rule-prefix" className="text-[11px] font-bold text-ink-muted">
@@ -338,8 +338,8 @@ export function Step3PriceRules({
                 />
               </div>
             </div>
-            <div className="mt-2.5 rounded-xl border border-line bg-[#FBFAF6] px-3 py-2.5">
-              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink-muted">SKU preview</p>
+            <div className="mt-2.5 rounded-lg border border-line bg-[#FAF9F5] px-3 py-2.5">
+              <p className="text-[10.5px] font-bold text-ink-muted">SKU preview</p>
               <p className="mt-1 break-all font-mono text-[12.5px] font-bold text-pine-800">
                 PH-1001 <span className="text-ink-muted">→</span> {skuExample}
               </p>
@@ -382,7 +382,7 @@ export function Step3PriceRules({
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setSearch('')}
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted transition hover:bg-paper hover:text-ink"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-paper hover:text-ink"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -519,7 +519,7 @@ export function Step3PriceRules({
                               <span className="num block text-[13.5px] font-extrabold text-ink">
                                 {formatMoney(match.oldPrice as number)}
                               </span>
-                              <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wide text-ink-muted">
+                              <span className="mt-0.5 block text-[10.5px] font-semibold text-ink-muted">
                                 Store price{match.matchBy === 'name' ? ' · via name' : ''}
                               </span>
                             </div>
@@ -536,7 +536,7 @@ export function Step3PriceRules({
                                 placeholder="0.00"
                                 className={`${oldIsBad ? CELL_BAD : CELL_NORMAL} num min-w-[128px] text-right`}
                               />
-                              <span className="mt-1 block pr-1 text-[10px] font-bold uppercase tracking-wide text-ink-muted">
+                              <span className="mt-1 block pr-1 text-[10.5px] font-semibold text-ink-muted">
                                 Supplier price
                               </span>
                             </>
@@ -562,11 +562,11 @@ export function Step3PriceRules({
                               Enter a positive number
                             </span>
                           ) : newIsManual ? (
-                            <span className="mt-1 block pr-1 text-[10px] font-bold uppercase tracking-wide text-pine-700">
+                            <span className="mt-1 block pr-1 text-[10.5px] font-bold text-pine-700">
                               Manual · clear to reset
                             </span>
                           ) : (
-                            <span className="mt-1 block pr-1 text-[10px] font-bold uppercase tracking-wide text-ink-muted">
+                            <span className="mt-1 block pr-1 text-[10.5px] font-semibold text-ink-muted">
                               Auto from rule
                             </span>
                           )}
@@ -586,7 +586,7 @@ export function Step3PriceRules({
               </table>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line bg-[#FBFAF6] px-4 py-2.5 text-[11.5px] font-medium text-ink-muted sm:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line bg-[#FAF9F5] px-4 py-2.5 text-[11.5px] font-medium text-ink-muted sm:px-5">
               <span>
                 Showing <strong className="num font-bold text-ink-soft">{shownRows.length.toLocaleString()}</strong> of{' '}
                 <strong className="num font-bold text-ink-soft">{filtered.length.toLocaleString()}</strong>{' '}

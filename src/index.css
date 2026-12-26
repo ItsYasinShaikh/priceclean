@@ -15,10 +15,7 @@
   body {
     @apply bg-paper font-sans text-ink antialiased;
     font-feature-settings: 'ss01' on, 'cv11' on;
-    background-image:
-      radial-gradient(1100px 480px at 8% -10%, rgba(23, 106, 78, 0.1), transparent 62%),
-      radial-gradient(900px 440px at 100% 0%, rgba(243, 190, 80, 0.13), transparent 60%);
-    background-repeat: no-repeat;
+    font-variant-numeric: tabular-nums;
   }
 
   ::selection {
@@ -27,7 +24,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #2b8563;
+    outline: 2px solid #176a4e;
     outline-offset: 2px;
   }
 
@@ -45,28 +42,33 @@
 }
 
 @layer components {
+  /* Flat surfaces: 1px hairline border, no drop shadows or glow. */
   .card {
-    @apply rounded-2xl border border-line bg-surface shadow-card;
+    @apply rounded-xl border border-line bg-surface;
   }
 
   .eyebrow {
-    @apply text-[10.5px] font-extrabold uppercase tracking-[0.17em] text-pine-600;
+    @apply text-[11.5px] font-bold text-pine-700;
+  }
+
+  .label {
+    @apply block text-xs font-bold text-ink-soft;
   }
 
   .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold leading-none transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none;
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2.5 text-sm font-bold leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45;
   }
 
   .btn-primary {
-    @apply btn bg-pine-700 text-white shadow-[0_10px_24px_-12px_rgba(15,85,63,0.85)] hover:bg-pine-800 active:translate-y-px disabled:hover:bg-pine-700;
+    @apply btn bg-pine-700 text-white hover:bg-pine-800 active:bg-pine-900 disabled:hover:bg-pine-700;
   }
 
   .btn-dark {
-    @apply btn bg-ink text-white hover:bg-pine-900 active:translate-y-px;
+    @apply btn bg-ink text-white hover:bg-pine-900;
   }
 
   .btn-secondary {
-    @apply btn border border-line-strong bg-white text-ink hover:border-pine-300 hover:bg-pine-50 active:translate-y-px;
+    @apply btn border-line-strong bg-white text-ink hover:border-pine-300 hover:bg-pine-50;
   }
 
   .btn-ghost {
@@ -78,11 +80,11 @@
   }
 
   .field {
-    @apply w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-ink-muted/70 shadow-[inset_0_1px_2px_rgba(20,35,29,0.03)] transition focus:border-pine-500 focus:outline-none focus:ring-2 focus:ring-pine-200 disabled:cursor-not-allowed disabled:bg-paper disabled:text-ink-muted;
+    @apply w-full rounded-lg border border-line-strong bg-white px-3.5 py-2.5 text-sm font-medium text-ink transition-colors duration-150 placeholder:text-ink-muted/75 focus:border-pine-600 focus:outline-none focus:ring-2 focus:ring-pine-600/35 disabled:cursor-not-allowed disabled:bg-paper disabled:text-ink-muted;
   }
 
   .field-sm {
-    @apply field rounded-lg px-2.5 py-2 text-[13px];
+    @apply field px-2.5 py-2 text-[13px];
   }
 
   .field-flag {
@@ -90,27 +92,27 @@
   }
 
   .badge {
-    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold leading-none;
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-1 text-[11px] font-bold leading-none;
   }
 
   .badge-green {
-    @apply badge bg-pine-50 text-pine-800 ring-1 ring-inset ring-pine-200/70;
+    @apply badge border-pine-200 bg-pine-50 text-pine-800;
   }
 
   .badge-amber {
-    @apply badge bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200;
+    @apply badge border-amber-200 bg-amber-50 text-amber-700;
   }
 
   .badge-red {
-    @apply badge bg-coral-50 text-coral-700 ring-1 ring-inset ring-coral-100;
+    @apply badge border-coral-200 bg-coral-50 text-coral-700;
   }
 
   .badge-neutral {
-    @apply badge bg-paper text-ink-soft ring-1 ring-inset ring-line;
+    @apply badge border-line bg-white text-ink-soft;
   }
 
   .badge-blue {
-    @apply badge bg-sky-50 text-sky-800 ring-1 ring-inset ring-sky-200;
+    @apply badge border-sky-200 bg-sky-50 text-sky-800;
   }
 
   .data-table {
@@ -118,7 +120,7 @@
   }
 
   .data-table thead th {
-    @apply sticky top-0 z-10 whitespace-nowrap border-b border-line bg-[#FAF9F5] px-3.5 py-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.11em] text-ink-muted;
+    @apply sticky top-0 z-10 whitespace-nowrap border-b border-line bg-[#FAF9F5] px-3.5 py-2.5 text-left text-[11.5px] font-bold text-ink-muted;
   }
 
   .data-table tbody td {
@@ -157,9 +159,31 @@
     text-wrap: balance;
   }
 
-  .grain {
-    background-image: radial-gradient(rgba(20, 35, 29, 0.075) 0.7px, transparent 0.7px);
-    background-size: 7px 7px;
+  .toast-in {
+    animation: toast-in 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Tactile press feedback, only when the user has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):not([role='switch']):active,
+  a.btn:active {
+    transform: scale(0.985);
+  }
+
+  .btn:active {
+    transition-duration: 90ms;
   }
 }
 
@@ -171,5 +195,10 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  button:active,
+  a.btn:active {
+    transform: none !important;
   }
 }

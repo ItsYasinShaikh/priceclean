@@ -129,32 +129,32 @@ export function Step4Export({
                   role="radio"
                   aria-checked={selected}
                   onClick={() => onFormatChange(option.id)}
-                  className={`relative flex flex-col rounded-2xl border p-4 text-left transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-400 focus-visible:ring-offset-2 ${
+                  className={`relative flex flex-col rounded-xl border p-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-600 focus-visible:ring-offset-2 ${
                     selected
-                      ? 'border-pine-700 bg-pine-50/70 shadow-[0_12px_28px_-20px_rgba(15,85,63,0.55)] ring-1 ring-pine-700'
+                      ? 'border-pine-700 bg-pine-50'
                       : 'border-line bg-white hover:border-pine-300 hover:bg-[#FCFBF8]'
                   }`}
                 >
                   <div className="flex w-full items-start justify-between gap-3">
                     <span
-                      className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ${
-                        selected ? 'bg-pine-700 text-white ring-pine-700' : 'bg-paper text-ink-soft ring-line'
+                      className={`flex h-10 w-10 items-center justify-center rounded-lg border ${
+                        selected ? 'border-pine-700 bg-pine-700 text-white' : 'border-line bg-paper text-ink-soft'
                       }`}
                     >
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span
                       aria-hidden="true"
-                      className={`flex h-5 w-5 items-center justify-center rounded-full border transition ${
+                      className={`flex h-5 w-5 items-center justify-center rounded-full border transition-colors duration-150 ${
                         selected ? 'border-pine-700 bg-pine-700 text-white' : 'border-line-strong bg-white'
                       }`}
                     >
-                      {selected ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
+                      {selected ? <Check className="h-3 w-3" strokeWidth={2.75} /> : null}
                     </span>
                   </div>
                   <p className="mt-3 text-[15px] font-extrabold text-ink">{option.label}</p>
-                  <p className="mt-0.5 text-[11px] font-extrabold uppercase tracking-[0.11em] text-pine-600">
-                    {option.platform} · {option.columnCount} columns
+                  <p className="mt-0.5 text-[11.5px] font-bold text-pine-700">
+                    {option.platform} · <span className="num">{option.columnCount}</span> columns
                   </p>
                   <p className="mt-2 text-[11.5px] leading-relaxed text-ink-muted">{option.description}</p>
                 </button>
@@ -181,9 +181,9 @@ export function Step4Export({
                 aria-checked={scope === 'test'}
                 disabled={totalRows === 0}
                 onClick={() => onScopeChange('test')}
-                className={`rounded-xl border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`rounded-lg border p-3.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                   scope === 'test'
-                    ? 'border-pine-700 bg-pine-50/70 ring-1 ring-pine-700'
+                    ? 'border-pine-700 bg-pine-50'
                     : 'border-line bg-white hover:border-pine-300'
                 }`}
               >
@@ -195,7 +195,7 @@ export function Step4Export({
                       scope === 'test' ? 'border-pine-700 bg-pine-700 text-white' : 'border-line-strong bg-white'
                     }`}
                   >
-                    {scope === 'test' ? <Check className="h-2.5 w-2.5" strokeWidth={3.5} /> : null}
+                    {scope === 'test' ? <Check className="h-2.5 w-2.5" strokeWidth={3} /> : null}
                   </span>
                 </span>
                 <span className="mt-1.5 block text-[11.5px] leading-relaxed text-ink-muted">
@@ -211,9 +211,9 @@ export function Step4Export({
                 aria-checked={scope === 'full'}
                 disabled={totalRows === 0}
                 onClick={() => onScopeChange('full')}
-                className={`rounded-xl border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`rounded-lg border p-3.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                   scope === 'full'
-                    ? 'border-pine-700 bg-pine-50/70 ring-1 ring-pine-700'
+                    ? 'border-pine-700 bg-pine-50'
                     : 'border-line bg-white hover:border-pine-300'
                 }`}
               >
@@ -225,7 +225,7 @@ export function Step4Export({
                       scope === 'full' ? 'border-pine-700 bg-pine-700 text-white' : 'border-line-strong bg-white'
                     }`}
                   >
-                    {scope === 'full' ? <Check className="h-2.5 w-2.5" strokeWidth={3.5} /> : null}
+                    {scope === 'full' ? <Check className="h-2.5 w-2.5" strokeWidth={3} /> : null}
                   </span>
                 </span>
                 <span className="mt-1.5 block text-[11.5px] leading-relaxed text-ink-muted">
@@ -237,7 +237,7 @@ export function Step4Export({
 
             {format === 'shopify' ? (
               <div>
-                <label htmlFor="vendor-name" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">
+                <label htmlFor="vendor-name" className="label">
                   Vendor / store name
                 </label>
                 <input
@@ -256,10 +256,8 @@ export function Step4Export({
               </div>
             ) : null}
 
-            <div className="rounded-xl border border-line bg-[#FBFAF6] px-3.5 py-3">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.11em] text-ink-muted">
-                What gets exported
-              </p>
+            <div className="rounded-lg border border-line bg-[#FAF9F5] px-3.5 py-3">
+              <p className="text-xs font-bold text-ink-soft">What gets exported</p>
               <ul className="mt-2 space-y-1.5 text-[12px] font-medium leading-relaxed text-ink-soft">
                 <li className="flex gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-600" aria-hidden="true" />
@@ -284,39 +282,57 @@ export function Step4Export({
           </div>
 
           <div className="lg:col-span-5">
-            <div className="flex h-full flex-col rounded-2xl bg-pine-900 p-4 text-white shadow-[0_24px_48px_-28px_rgba(11,56,44,0.8)] sm:p-5">
-              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-pine-200">Ready to download</p>
-              <h3 className="mt-1.5 font-display text-[24px] font-semibold leading-tight tracking-tight text-white">
+            <div className="flex h-full flex-col rounded-xl border border-pine-800 bg-pine-900 p-4 text-white sm:p-5">
+              <p className="text-[11px] font-bold text-pine-200">Ready to download</p>
+              <h3 className="mt-1.5 font-display text-[24px] font-semibold leading-tight tracking-[-0.02em] text-white">
                 {info.label}
               </h3>
               <p className="mt-1 break-all font-mono text-[11px] text-pine-100/80">{fileNameBase}.csv</p>
 
               <div className="mt-4 grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-pine-800/70 px-3 py-2.5 ring-1 ring-inset ring-white/10">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.11em] text-pine-200">Rows in file</p>
-                  <p className="num mt-0.5 text-2xl font-bold leading-none text-white">{selectedCount.toLocaleString()}</p>
+                <div className="rounded-lg border border-white/10 bg-pine-800/70 px-3 py-2.5">
+                  <p className="text-[10.5px] font-bold text-pine-200">Rows in file</p>
+                  <p className="num mt-1 text-2xl font-bold leading-none text-white">{selectedCount.toLocaleString()}</p>
                 </div>
-                <div className="rounded-xl bg-pine-800/70 px-3 py-2.5 ring-1 ring-inset ring-white/10">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.11em] text-pine-200">Columns</p>
-                  <p className="num mt-0.5 text-2xl font-bold leading-none text-white">{table.columns.length}</p>
+                <div className="rounded-lg border border-white/10 bg-pine-800/70 px-3 py-2.5">
+                  <p className="text-[10.5px] font-bold text-pine-200">Columns</p>
+                  <p className="num mt-1 text-2xl font-bold leading-none text-white">{table.columns.length}</p>
                 </div>
               </div>
 
               {updateActive ? (
                 <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-bold">
-                  <span className="rounded-md bg-white/10 px-2 py-1 text-pine-50">{scopeCounts.updated} updated</span>
-                  <span className="rounded-md bg-white/10 px-2 py-1 text-pine-50">{scopeCounts.unchanged} unchanged</span>
-                  <span className="rounded-md bg-pine-300/20 px-2 py-1 text-pine-100">{scopeCounts.newItems} new</span>
-                  <span className="rounded-md bg-white/10 px-2 py-1 text-pine-50">{scopeCounts.retained} kept</span>
+                  <span className="rounded-md bg-white/10 px-2 py-1 text-pine-50">
+                    <span className="num">{scopeCounts.updated}</span> updated
+                  </span>
+                  <span className="rounded-md bg-white/10 px-2 py-1 text-pine-50">
+                    <span className="num">{scopeCounts.unchanged}</span> unchanged
+                  </span>
+                  <span className="rounded-md bg-pine-300/20 px-2 py-1 text-pine-100">
+                    <span className="num">{scopeCounts.newItems}</span> new
+                  </span>
+                  <span className="rounded-md bg-white/10 px-2 py-1 text-pine-50">
+                    <span className="num">{scopeCounts.retained}</span> kept
+                  </span>
                   {scope === 'test' && totalRows > selectedCount ? (
-                    <span className="rounded-md px-2 py-1 text-pine-200/80">first {selectedCount} of {totalRows} rows</span>
+                    <span className="rounded-md px-2 py-1 text-pine-200/80">
+                      first <span className="num">{selectedCount}</span> of <span className="num">{totalRows}</span> rows
+                    </span>
                   ) : null}
                 </div>
               ) : (
                 <p className="mt-2.5 text-[11.5px] font-medium leading-relaxed text-pine-100/85">
-                  {scope === 'test' && totalRows > selectedCount
-                    ? `Test batch: first ${selectedCount} of ${totalRows.toLocaleString()} rows. Switch to Full File when you are happy.`
-                    : `Full file: all ${totalRows.toLocaleString()} rows, ready for import.`}
+                  {scope === 'test' && totalRows > selectedCount ? (
+                    <>
+                      Test batch: first <span className="num">{selectedCount}</span> of{' '}
+                      <span className="num">{totalRows.toLocaleString()}</span> rows. Switch to Full File when you are
+                      happy.
+                    </>
+                  ) : (
+                    <>
+                      Full file: all <span className="num">{totalRows.toLocaleString()}</span> rows, ready for import.
+                    </>
+                  )}
                 </p>
               )}
 
@@ -325,16 +341,19 @@ export function Step4Export({
                   type="button"
                   disabled={noRecords}
                   onClick={() => onDownload('csv')}
-                  className="btn w-full bg-white px-4 py-3 text-pine-900 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.5)] hover:bg-pine-50 active:translate-y-px disabled:cursor-not-allowed disabled:bg-white/60"
+                  className="btn w-full bg-white px-4 py-3 text-pine-900 hover:bg-pine-50 focus-visible:ring-offset-pine-900 disabled:cursor-not-allowed disabled:bg-white/60"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  Download CSV · {selectedCount.toLocaleString()} row{selectedCount === 1 ? '' : 's'}
+                  <span>
+                    Download CSV · <span className="num">{selectedCount.toLocaleString()}</span> row
+                    {selectedCount === 1 ? '' : 's'}
+                  </span>
                 </button>
                 <button
                   type="button"
                   disabled={noRecords}
                   onClick={() => onDownload('xlsx')}
-                  className="btn w-full border border-white/25 bg-pine-800/50 px-4 py-2.5 text-pine-50 hover:border-white/40 hover:bg-pine-800 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
+                  className="btn w-full border border-white/25 bg-pine-800/50 px-4 py-2.5 text-pine-50 hover:border-white/40 hover:bg-pine-800 focus-visible:ring-offset-pine-900 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
                   Download .xlsx
@@ -351,18 +370,22 @@ export function Step4Export({
       </div>
 
       <div className="card overflow-hidden">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4 sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4 sm:p-5">
           <div>
             <p className="eyebrow">3 · Preview</p>
-            <h3 className="mt-1 font-display text-[22px] font-semibold tracking-tight text-ink">Export preview</h3>
+            <h3 className="mt-1 font-display text-[22px] font-semibold tracking-[-0.02em] text-ink">Export preview</h3>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-muted">
               Every cell below matches the downloaded file for <strong className="font-bold text-ink-soft">{info.label}</strong>{' '}
               · {scope === 'test' ? 'Test Import batch' : 'Full File'}. Scroll sideways to see all columns.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            <span className="badge-green">{table.columns.length} columns</span>
-            <span className="badge-neutral">{selectedCount.toLocaleString()} row{selectedCount === 1 ? '' : 's'}</span>
+            <span className="badge-green">
+              <span className="num">{table.columns.length}</span> columns
+            </span>
+            <span className="badge-neutral">
+              <span className="num">{selectedCount.toLocaleString()}</span> row{selectedCount === 1 ? '' : 's'}
+            </span>
           </div>
         </div>
 
@@ -416,11 +439,20 @@ export function Step4Export({
                 </tbody>
               </table>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line bg-[#FBFAF6] px-4 py-2.5 text-[11.5px] font-medium text-ink-muted sm:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line bg-[#FAF9F5] px-4 py-2.5 text-[11.5px] font-medium text-ink-muted sm:px-5">
               <span>
-                {table.rows.length > PREVIEW_ROW_LIMIT
-                  ? `Previewing the first ${PREVIEW_ROW_LIMIT} of ${table.rows.length.toLocaleString()} rows — the downloaded file contains all ${table.rows.length.toLocaleString()}.`
-                  : `Showing all ${table.rows.length.toLocaleString()} row${table.rows.length === 1 ? '' : 's'} in this export.`}{' '}
+                {table.rows.length > PREVIEW_ROW_LIMIT ? (
+                  <>
+                    Previewing the first {PREVIEW_ROW_LIMIT} of{' '}
+                    <span className="num">{table.rows.length.toLocaleString()}</span> rows — the downloaded file contains
+                    all <span className="num">{table.rows.length.toLocaleString()}</span>.
+                  </>
+                ) : (
+                  <>
+                    Showing all <span className="num">{table.rows.length.toLocaleString()}</span> row
+                    {table.rows.length === 1 ? '' : 's'} in this export.
+                  </>
+                )}{' '}
                 Empty cells appear as — here and export as blank.
               </span>
               <span className="inline-flex items-center gap-1.5">

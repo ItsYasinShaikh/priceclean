@@ -3,10 +3,10 @@ import {
   AlertCircle,
   Check,
   CheckCircle2,
+  FileSpreadsheet,
   Info,
   LockKeyhole,
   ShieldCheck,
-  Sparkles,
   Tags,
   X,
 } from 'lucide-react';
@@ -578,76 +578,70 @@ export default function App() {
   };
 
   const canContinueFromRules = exportRecords.length > 0;
+  // The marketing hero is only shown on the empty landing state; once a file is loaded the
+  // step heading is the focal point, so Step 2–4 work starts above the fold.
+  const showHero = activeStep === 1 && !source;
 
   // ---------------------------------------------------------------- render
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3 sm:px-6 lg:flex-nowrap lg:px-8">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1320px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => navigate(1)}
-            className="flex shrink-0 items-center gap-2.5 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-400 focus-visible:ring-offset-2"
+            className="flex shrink-0 items-center gap-2.5 rounded-lg text-left"
             aria-label="PriceClean home — go to Step 1"
           >
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-[11px] bg-pine-800 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_16px_-10px_rgba(11,56,44,0.8)]">
-              <Tags className="h-[19px] w-[19px]" strokeWidth={2.2} aria-hidden="true" />
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-pine-800 text-white">
+              <Tags className="h-[19px] w-[19px]" aria-hidden="true" />
               <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-paper bg-amber-300" aria-hidden="true" />
             </span>
             <span className="leading-none">
               <span className="block font-display text-[23px] font-semibold tracking-[-0.02em] text-ink">
                 PriceClean<span className="text-pine-600">.</span>
               </span>
-              <span className="mt-1 hidden text-[9.5px] font-extrabold uppercase tracking-[0.15em] text-ink-muted sm:block">
+              <span className="mt-1 hidden text-[10.5px] font-bold text-ink-muted sm:block">
                 Supplier list → store CSV
               </span>
             </span>
           </button>
 
-          <div className="order-3 flex w-full lg:order-none lg:w-auto lg:flex-1 lg:justify-center">
-            <div className="inline-flex items-start justify-center gap-2 rounded-full border border-pine-200 bg-pine-50 px-3.5 py-2 text-[11.5px] font-bold leading-snug text-pine-900 sm:items-center">
-              <ShieldCheck className="mt-px h-4 w-4 shrink-0 text-pine-700 sm:mt-0" aria-hidden="true" />
-              <span>100% Browser-Based — Your files never leave your computer.</span>
-            </div>
+          <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-pine-700" aria-hidden="true" />
+              <span>100% in-browser — your files never leave this computer.</span>
+            </p>
           </div>
 
           <button
             type="button"
-            className="btn-secondary ml-auto shrink-0 border-pine-200 bg-white px-3.5 py-2.5 text-[13px] text-pine-900 hover:border-pine-300 hover:bg-pine-50 lg:ml-0"
+            className="btn-secondary ml-auto shrink-0 px-3 py-2 text-[13px] lg:ml-0"
             onClick={handleLoadSample}
             disabled={sourceLoading}
           >
-            <Sparkles className="h-4 w-4 text-pine-700" aria-hidden="true" />
+            <FileSpreadsheet className="h-4 w-4 text-pine-700" aria-hidden="true" />
             <span>Load Sample Data</span>
           </button>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
-        <section className="mb-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div>
-            <p className="eyebrow">From messy list to clean shelf</p>
-            <h1 className="mt-2 max-w-3xl text-balance font-display text-[34px] font-semibold leading-[1.06] tracking-[-0.028em] text-ink sm:text-[42px] lg:text-[46px]">
-              Supplier list in. <span className="text-pine-700">Store-ready CSV out.</span>
+      <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-12 pt-5 sm:px-6 lg:px-8">
+        {showHero ? (
+          <section className="mb-5 max-w-3xl">
+            <h1 className="text-balance font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-[40px] lg:text-[44px]">
+              Supplier list in. Store-ready CSV out.
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-[15px]">
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-[15px]">
               Clean columns, fix flagged prices, apply a hike or your margin, then export to Shopify, WooCommerce or
-              Daraz — right here in your browser. No account, no upload, no spreadsheet gymnastics.
+              Daraz — right here in your browser.
             </p>
-          </div>
-          <div className="hidden items-center gap-3 rounded-2xl border border-line bg-white/70 px-4 py-3 text-xs font-semibold text-ink-soft shadow-card backdrop-blur lg:flex">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-100">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="max-w-[210px] leading-snug">
-              First time here? <button type="button" className="font-extrabold text-pine-700 underline decoration-pine-300 underline-offset-2 hover:text-pine-900" onClick={handleLoadSample}>Load Sample Data</button> and follow the +7% example.
-            </span>
-          </div>
-        </section>
+          </section>
+        ) : null}
 
-        <nav aria-label="PriceClean steps" className="rounded-2xl border border-line bg-white/75 p-2 shadow-card backdrop-blur">
-          <ol className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
+        <nav aria-label="PriceClean steps" className="rounded-xl border border-line bg-surface p-1.5">
+          <ol className="grid grid-cols-2 gap-1 lg:grid-cols-4">
             {STEP_META.map((meta) => {
               const active = activeStep === meta.step;
               const enabled = canAccessStep(meta.step);
@@ -661,40 +655,40 @@ export default function App() {
                     disabled={!enabled}
                     aria-current={active ? 'step' : undefined}
                     title={disabledReason ?? (active ? `Current step: ${meta.label}` : `Go to ${meta.label}`)}
-                    className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition sm:gap-3 sm:px-3.5 ${
+                    className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors sm:gap-3 sm:px-3 ${
                       active
-                        ? 'bg-pine-800 text-white shadow-[0_14px_28px_-18px_rgba(11,56,44,0.9)]'
+                        ? 'bg-pine-800 text-white'
                         : enabled
                           ? 'text-ink hover:bg-pine-50'
-                          : 'cursor-not-allowed text-ink-muted/55'
+                          : 'cursor-not-allowed text-ink-muted/60'
                     }`}
                   >
                     <span
-                      className={`num flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-extrabold transition ${
+                      className={`num flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[12px] font-extrabold ${
                         active
                           ? 'bg-white text-pine-900'
                           : done
-                            ? 'bg-pine-100 text-pine-800 ring-1 ring-pine-200'
+                            ? 'border border-pine-200 bg-pine-50 text-pine-800'
                             : enabled
-                              ? 'bg-paper text-ink-soft ring-1 ring-line'
-                              : 'bg-paper/70 text-ink-muted/50 ring-1 ring-line/70'
+                              ? 'border border-line bg-paper text-ink-soft'
+                              : 'border border-line/70 bg-paper/60 text-ink-muted/55'
                       }`}
                       aria-hidden="true"
                     >
-                      {done ? <Check className="h-4 w-4" strokeWidth={2.8} /> : `0${meta.step}`}
+                      {done ? <Check className="h-4 w-4" /> : meta.step}
                     </span>
                     <span className="min-w-0 leading-tight">
                       <span
-                        className={`block text-[9.5px] font-extrabold uppercase tracking-[0.15em] ${
-                          active ? 'text-pine-200' : enabled ? 'text-pine-600' : 'text-ink-muted/60'
+                        className={`block text-[11px] font-semibold ${
+                          active ? 'text-pine-200' : enabled ? 'text-ink-muted' : 'text-ink-muted/60'
                         }`}
                       >
-                        Step 0{meta.step}
+                        Step {meta.step}
                       </span>
-                      <span className="mt-0.5 block truncate text-[13px] font-extrabold sm:text-sm">{meta.label}</span>
+                      <span className="mt-0.5 block truncate text-[13px] font-bold sm:text-sm">{meta.label}</span>
                       <span
-                        className={`mt-0.5 hidden truncate text-[11px] font-semibold md:block ${
-                          active ? 'text-pine-100/80' : enabled ? 'text-ink-muted' : 'text-ink-muted/50'
+                        className={`mt-0.5 hidden truncate text-[11.5px] font-medium md:block ${
+                          active ? 'text-pine-100/85' : enabled ? 'text-ink-muted' : 'text-ink-muted/50'
                         }`}
                       >
                         {meta.sub}
@@ -832,8 +826,8 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="border-t border-line/80 bg-white/35">
-        <div className="mx-auto flex max-w-[1380px] flex-col items-center justify-between gap-2 px-4 py-5 text-center text-[11.5px] font-medium text-ink-muted sm:flex-row sm:px-6 sm:text-left lg:px-8">
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-2 px-4 py-5 text-center text-xs font-medium text-ink-muted sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <p className="inline-flex items-center gap-2">
             <LockKeyhole className="h-3.5 w-3.5 shrink-0 text-pine-700" aria-hidden="true" />
             100% browser-based. No uploads, accounts, tracking cookies or third-party APIs.
@@ -843,16 +837,16 @@ export default function App() {
       </footer>
 
       {toast ? (
-        <div className="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
           <div
             role={toast.tone === 'error' ? 'alert' : 'status'}
             aria-live={toast.tone === 'error' ? 'assertive' : 'polite'}
-            className={`pointer-events-auto flex max-w-xl items-start gap-2.5 rounded-2xl border px-4 py-3 text-[13px] font-semibold leading-relaxed shadow-lift ${
+            className={`toast-in pointer-events-auto flex max-w-xl items-start gap-2.5 rounded-lg border px-4 py-3 text-[13px] font-semibold leading-relaxed ${
               toast.tone === 'error'
-                ? 'border-coral-200 bg-coral-700 text-white'
+                ? 'border-coral-700 bg-coral-700 text-white'
                 : toast.tone === 'info'
                   ? 'border-line-strong bg-white text-ink'
-                  : 'border-pine-700 bg-pine-900 text-white'
+                  : 'border-pine-900 bg-pine-900 text-white'
             }`}
           >
             {toast.tone === 'error' ? (
@@ -866,8 +860,8 @@ export default function App() {
             <button
               type="button"
               aria-label="Dismiss notification"
-              className={`-mr-1 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition ${
-                toast.tone === 'info' ? 'text-ink-muted hover:bg-paper hover:text-ink' : 'text-white/70 hover:bg-white/15 hover:text-white'
+              className={`-mr-1 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors ${
+                toast.tone === 'info' ? 'text-ink-muted hover:bg-paper hover:text-ink' : 'text-white/75 hover:bg-white/15 hover:text-white'
               }`}
               onClick={() => setToast(null)}
             >

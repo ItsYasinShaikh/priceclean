@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react';
 import {
   ArrowRight,
+  ClipboardCheck,
   ClipboardPaste,
   FileSpreadsheet,
   FileText,
@@ -8,7 +9,6 @@ import {
   MessageSquareText,
   PackageOpen,
   RefreshCw,
-  Sparkles,
   Trash2,
   UploadCloud,
   X,
@@ -119,7 +119,7 @@ export function Step1Input({
         <div
           role="tablist"
           aria-label="Supplier list input method"
-          className="inline-flex w-full gap-1 rounded-xl border border-line bg-paper p-1 sm:w-auto"
+          className="inline-flex w-full gap-1 rounded-lg border border-line bg-paper p-1 sm:w-auto"
         >
           <button
             type="button"
@@ -128,13 +128,13 @@ export function Step1Input({
             aria-selected={inputTab === 'upload'}
             aria-controls="panel-upload"
             onClick={() => onTabChange('upload')}
-            className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[13px] font-bold transition sm:flex-none ${
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-2 text-[12.5px] font-bold transition-colors sm:flex-none sm:px-4 sm:text-[13px] ${
               inputTab === 'upload'
-                ? 'bg-white text-ink shadow-[0_1px_2px_rgba(20,35,29,0.08),0_4px_10px_-6px_rgba(20,35,29,0.2)]'
-                : 'text-ink-soft hover:bg-white/60 hover:text-ink'
+                ? 'border-line bg-white text-ink'
+                : 'border-transparent text-ink-soft hover:bg-white/70 hover:text-ink'
             }`}
           >
-            <UploadCloud className="h-4 w-4" aria-hidden="true" />
+            <UploadCloud className="h-4 w-4 shrink-0" aria-hidden="true" />
             Upload File
           </button>
           <button
@@ -144,13 +144,13 @@ export function Step1Input({
             aria-selected={inputTab === 'paste'}
             aria-controls="panel-paste"
             onClick={() => onTabChange('paste')}
-            className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[13px] font-bold transition sm:flex-none ${
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-2 text-[12.5px] font-bold transition-colors sm:flex-none sm:px-4 sm:text-[13px] ${
               inputTab === 'paste'
-                ? 'bg-white text-ink shadow-[0_1px_2px_rgba(20,35,29,0.08),0_4px_10px_-6px_rgba(20,35,29,0.2)]'
-                : 'text-ink-soft hover:bg-white/60 hover:text-ink'
+                ? 'border-line bg-white text-ink'
+                : 'border-transparent text-ink-soft hover:bg-white/70 hover:text-ink'
             }`}
           >
-            <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+            <MessageSquareText className="h-4 w-4 shrink-0" aria-hidden="true" />
             Paste WhatsApp Text
           </button>
         </div>
@@ -181,38 +181,38 @@ export function Step1Input({
               }}
               onDragLeave={(event) => handleDragLeave(event, 'source')}
               onDrop={(event) => handleDrop(event, 'source')}
-              className={`relative rounded-2xl border-2 border-dashed px-5 py-9 text-center transition sm:py-11 ${
+              className={`relative rounded-xl border border-dashed px-5 py-8 text-center transition-colors sm:py-10 ${
                 dragging === 'source'
                   ? 'border-pine-500 bg-pine-50'
-                  : 'border-line-strong bg-[#FBFAF6] hover:border-pine-300 hover:bg-pine-50/40'
+                  : 'border-line-strong bg-[#FAF9F5] hover:border-pine-400 hover:bg-pine-50/40'
               }`}
             >
               <button
                 type="button"
                 disabled={sourceLoading}
                 onClick={() => sourceInputRef.current?.click()}
-                className="group flex w-full flex-col items-center gap-3 rounded-xl focus-visible:outline-none disabled:cursor-wait"
+                className="group flex w-full flex-col items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine-600 focus-visible:ring-offset-4 disabled:cursor-wait"
               >
                 <span
-                  className={`flex h-14 w-14 items-center justify-center rounded-2xl border border-pine-200 bg-white text-pine-700 shadow-sm transition ${
-                    sourceLoading ? 'animate-pulse' : 'group-hover:-translate-y-0.5 group-hover:shadow-md'
+                  className={`flex h-12 w-12 items-center justify-center rounded-lg border border-pine-200 bg-white text-pine-700 transition-colors ${
+                    sourceLoading ? 'animate-pulse' : 'group-hover:border-pine-400 group-hover:bg-pine-50'
                   }`}
                 >
                   {sourceLoading ? (
-                    <RefreshCw className="h-6 w-6 animate-spin" aria-hidden="true" />
+                    <RefreshCw className="h-5 w-5 animate-spin" aria-hidden="true" />
                   ) : (
-                    <UploadCloud className="h-6 w-6" aria-hidden="true" />
+                    <UploadCloud className="h-5 w-5" aria-hidden="true" />
                   )}
                 </span>
                 <span className="block">
-                  <span className="block text-base font-extrabold text-ink">
+                  <span className="block text-[15px] font-extrabold text-ink">
                     {sourceLoading ? 'Reading your file…' : 'Drop your supplier file here, or browse'}
                   </span>
                   <span className="mt-1.5 block text-[13px] text-ink-muted">
                     Excel <span className="font-semibold">.xlsx / .xls</span> · CSV · text-based PDF · up to 25 MB
                   </span>
                 </span>
-                <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-ink-soft ring-1 ring-line">
+                <span className="mt-0.5 inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1 text-[11px] font-bold text-ink-soft">
                   <FileSpreadsheet className="h-3.5 w-3.5 text-pine-600" aria-hidden="true" />
                   Multi-sheet workbooks supported
                 </span>
@@ -220,8 +220,7 @@ export function Step1Input({
             </div>
             <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-ink-muted">
               <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-600" aria-hidden="true" />
-              No upload happens. Your file is parsed locally by JavaScript in this tab — turn off Wi-Fi after loading and
-              it still works.
+              Parsed locally in this tab — no upload happens, and it keeps working with Wi-Fi off.
             </p>
           </div>
         ) : (
@@ -247,12 +246,9 @@ export function Step1Input({
               className="field min-h-[190px] resize-y font-mono text-[13px] leading-relaxed placeholder:font-sans placeholder:text-ink-muted/70"
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-ink-muted">
-                <span className="badge-neutral">Bullets OK</span>
-                <span className="badge-neutral">WhatsApp bold OK</span>
-                <span className="badge-neutral">Tabs &amp; pipes OK</span>
-                <span className="badge-neutral">Trailing price required</span>
-              </div>
+              <p className="text-[11.5px] font-medium text-ink-muted">
+                Bullets, bold text, tabs and pipe tables accepted · trailing price required.
+              </p>
               <div className="flex items-center gap-2">
                 {pasteText ? (
                   <button
@@ -269,7 +265,7 @@ export function Step1Input({
                   disabled={!pasteText.trim()}
                   onClick={onParsePaste}
                 >
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
                   Parse text
                 </button>
               </div>
@@ -292,7 +288,7 @@ export function Step1Input({
       {source && activeSheet ? (
         <div className="card overflow-hidden">
           <div className="flex flex-wrap items-start gap-3.5 p-4 sm:p-5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pine-50 text-pine-700 ring-1 ring-pine-100">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-pine-100 bg-pine-50 text-pine-700">
               {source.format === 'text' ? (
                 <ClipboardPaste className="h-5 w-5" aria-hidden="true" />
               ) : source.format === 'pdf' ? (
@@ -327,8 +323,8 @@ export function Step1Input({
           </div>
 
           {source.sheets.length > 1 ? (
-            <div className="border-t border-line bg-[#FBFAF6] px-4 py-3.5 sm:px-5">
-              <label htmlFor="step1-sheet" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">
+            <div className="border-t border-line bg-[#FAF9F5] px-4 py-3.5 sm:px-5">
+              <label htmlFor="step1-sheet" className="label">
                 Worksheet to use
               </label>
               <select
@@ -360,12 +356,12 @@ export function Step1Input({
 
           <div className="p-4 pt-4 sm:p-5">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">
+              <h3 className="text-xs font-bold text-ink-soft">
                 Raw preview · first {Math.min(previewRows.length, 8)} row{previewRows.length === 1 ? '' : 's'}
               </h3>
-              <span className="text-[11px] font-semibold text-ink-muted">Header &amp; column mapping happen in Step 2</span>
+              <span className="text-[11.5px] font-medium text-ink-muted">Header &amp; column mapping happen in Step 2</span>
             </div>
-            <div className="scroll-slim max-h-[290px] overflow-auto rounded-xl border border-line">
+            <div className="scroll-slim max-h-[290px] overflow-auto rounded-lg border border-line">
               <table className="data-table min-w-[640px]">
                 <thead>
                   <tr>
@@ -401,8 +397,8 @@ export function Step1Input({
       >
         <div className="flex items-start gap-3.5 p-4 sm:p-5">
           <span
-            className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 sm:flex ${
-              updateMode ? 'bg-pine-700 text-white ring-pine-700' : 'bg-paper text-ink-soft ring-line'
+            className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border sm:flex ${
+              updateMode ? 'border-pine-700 bg-pine-700 text-white' : 'border-line bg-paper text-ink-soft'
             }`}
           >
             <PackageOpen className="h-5 w-5" aria-hidden="true" />
@@ -428,7 +424,7 @@ export function Step1Input({
         </div>
 
         {updateMode ? (
-          <div className="border-t border-line bg-[#FBFAF6] p-4 sm:p-5">
+          <div className="border-t border-line bg-[#FAF9F5] p-4 sm:p-5">
             <input
               ref={inventoryInputRef}
               type="file"
@@ -449,12 +445,12 @@ export function Step1Input({
             ) : null}
 
             {inventoryLoading ? (
-              <div className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-4 text-sm font-semibold text-ink-soft">
+              <div className="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-4 text-sm font-semibold text-ink-soft">
                 <RefreshCw className="h-4 w-4 animate-spin text-pine-600" aria-hidden="true" />
                 Reading your existing inventory…
               </div>
             ) : inventory ? (
-              <div className="rounded-xl border border-pine-200 bg-white p-4">
+              <div className="rounded-lg border border-pine-200 bg-white p-4">
                 <div className="flex flex-wrap items-start gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-pine-50 text-pine-700">
                     <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
@@ -510,13 +506,13 @@ export function Step1Input({
                 }}
                 onDragLeave={(event) => handleDragLeave(event, 'inventory')}
                 onDrop={(event) => handleDrop(event, 'inventory')}
-                className={`flex flex-col items-start gap-3 rounded-xl border-2 border-dashed px-4 py-4 transition sm:flex-row sm:items-center ${
+                className={`flex flex-col items-start gap-3 rounded-lg border border-dashed px-4 py-4 transition-colors sm:flex-row sm:items-center ${
                   dragging === 'inventory'
                     ? 'border-pine-500 bg-pine-50'
-                    : 'border-line-strong bg-white/70 hover:border-pine-300'
+                    : 'border-line-strong bg-white hover:border-pine-400'
                 }`}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-paper text-ink-soft ring-1 ring-line">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-paper text-ink-soft">
                   <PackageOpen className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -546,12 +542,8 @@ export function Step1Input({
         ) : null}
       </section>
 
-      <div className="flex flex-col-reverse items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="flex items-center justify-center gap-2 text-xs font-medium text-ink-muted sm:justify-start">
-          <LockKeyhole className="h-3.5 w-3.5 shrink-0 text-pine-600" aria-hidden="true" />
-          Nothing is uploaded, stored on a server, or sent to an API.
-        </p>
-        <button type="button" className="btn-primary px-5 py-3" disabled={!source} onClick={onContinue}>
+      <div className="flex justify-end">
+        <button type="button" className="btn-primary w-full px-5 py-3 sm:w-auto" disabled={!source} onClick={onContinue}>
           Continue to Clean &amp; Map
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>

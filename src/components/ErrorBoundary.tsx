@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { TriangleAlert, RotateCcw } from 'lucide-react';
 
 interface Props {
   children: ReactNode;
@@ -34,11 +34,11 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="flex min-h-screen items-center justify-center px-4 py-12">
         <div className="card w-full max-w-lg p-7 sm:p-9">
-          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 ring-1 ring-amber-200">
-            <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-700">
+            <TriangleAlert className="h-6 w-6" aria-hidden="true" />
           </div>
           <p className="eyebrow">Something went sideways</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink">
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-ink">
             PriceClean hit an unexpected error.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
@@ -46,7 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
             this. If it keeps happening, a smaller file or a fresh tab may help.
           </p>
           {this.state.message ? (
-            <pre className="mt-4 max-h-32 overflow-auto rounded-xl bg-paper px-3.5 py-3 text-xs leading-relaxed text-ink-soft scroll-slim">
+            <pre className="scroll-slim mt-4 max-h-32 overflow-auto rounded-lg border border-line bg-paper px-3.5 py-3 text-xs leading-relaxed text-ink-soft">
               {this.state.message}
             </pre>
           ) : null}
