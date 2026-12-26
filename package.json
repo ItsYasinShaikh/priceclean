@@ -1,0 +1,36 @@
+{
+  "name": "priceclean",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "PriceClean — turn messy supplier price lists into store-ready CSV files, 100% in your browser.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx scripts/logic.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.2.5",
+    "@fontsource-variable/manrope": "^5.2.5",
+    "lucide-react": "^1.96.0",
+    "papaparse": "^5.5.2",
+    "pdfjs-dist": "4.10.38",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "xlsx": "0.18.5"
+  },
+  "devDependencies": {
+    "@types/papaparse": "^5.3.15",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.23.16",
+    "typescript": "~5.6.3",
+    "vite": "^6.0.11"
+  }
+}

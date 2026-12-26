@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-ssr
+.vercel
+*.local
+.DS_Store
+# Raw recording intermediates (the final mp4 + poster are committed)
+marketing/raw/
+marketing/priceclean-demo.webm
