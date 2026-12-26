@@ -1,6 +1,6 @@
 import type { PriceRules, RoundingMode } from '../types';
 
-/** Strip currency tokens, thousands separators, trailing /- and stray spaces from a price. */
+/** Strip currency tokens, thousands separators, trailing /-, footnote markers and stray spaces from a price. */
 export function cleanPriceText(input: unknown): string {
   let s = String(input ?? '').replace(/\u00a0/g, ' ').trim();
   if (!s) return '';
@@ -8,6 +8,8 @@ export function cleanPriceText(input: unknown): string {
   // Currency tokens can sit before or after the number (occasionally both).
   const currencyToken = /(?:rs\.?|pkr|inr|usd|gbp|eur|aed|sar|₨|₹|\$|£|€)/gi;
   s = s.replace(currencyToken, ' ');
+  // Footnote markers attached to prices ("Rs. 590.00*", "1,120†", "450§") are annotations, not part of the amount.
+  s = s.replace(/[*†‡§¶⁰¹²³⁴⁵⁶⁷⁸⁹]/g, ' ');
   s = s.replace(/\/-+/g, ' ');
   s = s.replace(/,/g, '');
   s = s.replace(/\u2212/g, '-');

@@ -221,6 +221,10 @@ const FIELD_WEIGHT: Record<FieldKey, number> = {
 
 /** Score how much a row looks like a column header row. */
 export function scoreHeaderCandidate(row: string[]): number {
+  // A header names several columns. One long sentence ("Revised Wholesale Trade Price List…")
+  // can contain a keyword like "price" without being a header, so single-cell rows never qualify.
+  const filledCells = (row ?? []).filter((cell) => String(cell ?? '').trim() !== '').length;
+  if (filledCells < 2) return 0;
   const mapping = autoDetectMapping(row);
   let score = 0;
   for (const field of FIELD_KEYS) {
@@ -255,10 +259,12 @@ export function isBlankRow(cells: string[] | undefined): boolean {
 }
 
 const SUBTOTAL_PATTERNS: RegExp[] = [
-  /^(sub\s*-?\s*total|subtotal)$/,
-  /^(grand\s+total|g\.?\s*total|net\s+total|invoice\s+total|bill\s+total)$/,
-  /^total\s+(amount|qty|quantity|units|items|invoice|bill|payable|value|cost|price|pcs)$/,
-  /^(amount|invoice|bill)\s+total$/,
+  // Label may carry a qualifier: "Subtotal (Section A — Analgesics)", "Subtotal - carried forward".
+  /^sub\s*-?\s*total\b/,
+  /^(grand\s+total|g\.?\s*total|net\s+total|invoice\s+total|bill\s+total)\b/,
+  /^total\s+(amount|qty|quantity|units|items|invoice|bill|payable|value|cost|price|pcs)\b/,
+  /^(amount|invoice|bill)\s+total\b/,
+  /^total\s*[:(]/,
 ];
 
 /** Detect subtotal / total lines without catching products such as “Total Care Shampoo”. */
@@ -279,9 +285,24 @@ export function isSubtotalRow(cells: string[] | undefined): boolean {
   return candidates.some((cell) => SUBTOTAL_PATTERNS.some((pattern) => pattern.test(cell)));
 }
 
-export function isSkippableRow(cells: string[] | undefined): 'blank' | 'subtotal' | null {
+const SECTION_PATTERNS: RegExp[] = [
+  /^[-–—=_*~]{3,}\s*section\b/,
+  /^section\s+[a-z0-9]+\b.*[:\-–—]/,
+];
+
+/** Section divider lines ("---SECTION A: ANALGESICS ---") are headings, never products. */
+export function isSectionRow(cells: string[] | undefined): boolean {
+  if (!cells) return false;
+  const nonEmpty = cells.map((c) => String(c ?? '').trim()).filter(Boolean);
+  if (nonEmpty.length === 0 || nonEmpty.length > 3) return false;
+  const first = nonEmpty[0].toLowerCase().replace(/\s+/g, ' ').trim();
+  return SECTION_PATTERNS.some((pattern) => pattern.test(first));
+}
+
+export function isSkippableRow(cells: string[] | undefined): 'blank' | 'subtotal' | 'section' | null {
   if (isBlankRow(cells)) return 'blank';
   if (isSubtotalRow(cells)) return 'subtotal';
+  if (isSectionRow(cells)) return 'section';
   return null;
 }
 
@@ -289,12 +310,17 @@ export interface SkippedRow {
   rowIndex: number;
   sourceRowNumber: number;
   cells: string[];
-  reason: 'blank' | 'subtotal';
+  reason: 'blank' | 'subtotal' | 'section';
 }
 
 export interface NormalizedResult {
   rows: NormalizedRow[];
   skipped: SkippedRow[];
+}
+
+/** Supplier footnote markers such as "(50s, Box)*" annotate a row; they are not part of its text. */
+function stripTrailingFootnotes(value: string): string {
+  return value.replace(/\s*[*†‡§¶]+\s*$/g, '').trim();
 }
 
 function cellValue(
@@ -304,7 +330,7 @@ function cellValue(
 ): string {
   if (edited !== undefined) return edited.trim();
   if (columnIndex === null) return '';
-  return String(cells[columnIndex] ?? '').trim();
+  return stripTrailingFootnotes(String(cells[columnIndex] ?? '').trim());
 }
 
 /**

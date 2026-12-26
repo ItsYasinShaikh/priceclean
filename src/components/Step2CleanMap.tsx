@@ -411,13 +411,13 @@ export function Step2CleanMap({
               <Switch
                 checked={skipSubtotals}
                 onChange={onSkipSubtotalsChange}
-                label="Auto-skip blank and subtotal rows"
+                label="Auto-skip blank, section and subtotal rows"
               />
               <div>
-                <p className="text-[13px] font-extrabold text-ink">Auto-skip blank &amp; subtotal rows</p>
+                <p className="text-[13px] font-extrabold text-ink">Auto-skip blank, section &amp; subtotal rows</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-                  Ignores empty rows and lines labelled Subtotal, Grand Total, Total Amount and similar. Turn off to
-                  keep every row in the data set.
+                  Ignores empty rows, section headings (like “---SECTION A---”) and lines labelled Subtotal, Grand
+                  Total, Total Amount and similar. Turn off to keep every row in the data set.
                 </p>
               </div>
             </div>
@@ -451,7 +451,7 @@ export function Step2CleanMap({
               </p>
               {skipped.length === 0 ? (
                 <p className="mt-2 text-xs font-medium text-ink-soft">
-                  Nothing was skipped — no blank or subtotal rows were found below the header.
+                  Nothing was skipped — no blank, section or subtotal rows were found below the header.
                 </p>
               ) : (
                 <ul className="scroll-slim mt-2.5 max-h-52 space-y-1.5 overflow-auto pr-1">
@@ -462,7 +462,11 @@ export function Step2CleanMap({
                     >
                       <span className="num w-14 shrink-0 font-bold text-ink-muted">Row {row.sourceRowNumber}</span>
                       <span className={row.reason === 'blank' ? 'badge-neutral shrink-0' : 'badge-amber shrink-0'}>
-                        {row.reason === 'blank' ? 'Blank' : 'Subtotal / total'}
+                        {row.reason === 'blank'
+                          ? 'Blank'
+                          : row.reason === 'section'
+                            ? 'Section heading'
+                            : 'Subtotal / total'}
                       </span>
                       <span className="min-w-0 break-words font-medium text-ink-soft">
                         {rowSnippet(row.cells, 120)}

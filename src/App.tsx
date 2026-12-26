@@ -268,10 +268,21 @@ export default function App() {
     setSourceLoading(true);
     try {
       const next = await readSupplierFile(file);
+      const nextRows = next.sheets[next.activeSheet]?.rows ?? next.sheets[0]?.rows ?? [];
+      const detected = detectHeaderRow(nextRows);
+      const detectedMapping = autoDetectMapping(nextRows[detected] ?? []);
       applySource(next);
       setInputTab('upload');
       navigate(2);
-      notify(`“${next.label}” loaded — check the detected header row and column mapping.`, 'success');
+      if (detectedMapping.name === null || detectedMapping.price === null) {
+        // Never claim success when the core columns were not found — the user must fix the mapping.
+        notify(
+          `“${next.label}” was read, but Product Name and Price columns weren't detected (header guess: Row ${detected + 1}). Check the header row and map the columns manually before continuing.`,
+          'info',
+        );
+      } else {
+        notify(`“${next.label}” loaded — header at Row ${detected + 1}; check the detected columns before continuing.`, 'success');
+      }
     } catch (error) {
       const message = friendlyError(error);
       setSourceError(message);

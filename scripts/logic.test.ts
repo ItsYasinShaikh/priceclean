@@ -15,7 +15,9 @@ import {
   countFlaggedRows,
   countIssueRows,
   detectHeaderRow,
+  isSectionRow,
   isSubtotalRow,
+  scoreHeaderCandidate,
 } from '../src/lib/table';
 import { parseFreeformLine, parsePastedText } from '../src/lib/paste';
 import { SAMPLE_PRODUCT_COUNT, makeSampleSource } from '../src/lib/sample';
@@ -56,6 +58,18 @@ test('cleans currency strings and /- suffixes', () => {
   assert.equal(parsePositivePrice('0'), null);
   assert.equal(parsePositivePrice('-50'), null);
   assert.equal(parsePositivePrice('0.5'), 0.5);
+});
+
+test('strips supplier footnote markers from prices', () => {
+  assert.equal(cleanPriceText('Rs. 590.00*'), '590.00');
+  assert.equal(parsePrice('Rs. 590.00*'), 590);
+  assert.equal(parsePrice('PKR 1,450.00 †'), 1450);
+  assert.equal(parsePrice('1,120/-*'), 1120);
+  assert.equal(parsePrice('Rs. 1,450.00**'), 1450);
+  assert.equal(parsePrice('450§'), 450);
+  assert.equal(parsePrice('*'), null);
+  assert.equal(parsePositivePrice('0.00*'), null);
+  assert.equal(parsePositivePrice('-150.00*'), null);
 });
 
 test('percentage, fixed fee and rounding modes are deterministic', () => {
@@ -118,8 +132,45 @@ test('subtotal detection catches totals but not product names', () => {
   assert.equal(isSubtotalRow(['Total', '21,860']), true);
   assert.equal(isSubtotalRow(['', '', 'Total Amount:', '21,860']), true);
   assert.equal(isSubtotalRow(['Total Care Shampoo', '450']), false);
+  assert.equal(isSubtotalRow(['Total Eclipse Sunglasses', '990']), false);
   assert.equal(isSubtotalRow(['PH-1', 'Total Body Wash', '450']), false);
   assert.equal(isSubtotalRow(['', '', '']), false);
+});
+
+test('subtotal detection accepts qualifiers and section headings are skippable', () => {
+  assert.equal(isSubtotalRow(['Subtotal (Section A — Analgesics & OTC, Approx. Unit Sum)', '', '', 'Rs. 6,046.00']), true);
+  assert.equal(isSubtotalRow(['Subtotal (Sections B & C — Carried Forward)', '', '', 'Rs. 16,130.75']), true);
+  assert.equal(isSubtotalRow(['GRAND TOTAL (Reference Check Only — Do NOT Import as Product)', '', '', 'Rs. 53,701.25']), true);
+  assert.equal(isSubtotalRow(['Total: Rs. 5,000']), true);
+  assert.equal(isSubtotalRow(['Total (approx)']), true);
+  assert.equal(isSubtotalRow(['Subtotalia Cream', '250']), false);
+  assert.equal(isSectionRow(['---SECTION A: ANALGESICS, FEVER & OTC ---', '', '', '', '', '']), true);
+  assert.equal(isSectionRow(['SECTION B — Antibiotics']), true);
+  assert.equal(isSectionRow(['Section 3: Derma', '']), true);
+  assert.equal(isSectionRow(['Sectional Sofa Cover', '1200']), false);
+  assert.equal(isSectionRow(['PHM-101', 'Paracetamol Extra', '1450']), false);
+});
+
+test('a single-cell prose sentence never scores as a header row', () => {
+  const subject = ['SUBJECT: Revised Wholesale Trade Price List — Effective 01 January 2027 (Supersedes Nov 2026 Circular)'];
+  assert.equal(scoreHeaderCandidate(subject), 0);
+  assert.ok(scoreHeaderCandidate(['Item Code /SKU', 'Product Description (Strength /Pack)', 'Category', 'Trade Price', 'Stock', 'Barcode /Ref']) > 0);
+  const rows = [subject, ['Document Ref: ANP/RL/2026-12-HARD | Currency: PKR'], ['---SECTION A: ANALGESICS ---'], ['Item Code', 'Product Description', 'Category', 'Trade Price', 'Stock', 'Barcode']];
+  assert.equal(detectHeaderRow(rows), 3);
+});
+
+test('trailing footnote markers are trimmed from mapped product fields', () => {
+  const rows = [
+    ['SKU', 'Product Name', 'Trade Price'],
+    ['A-1', 'Ibuprofen 400mg (50s, Box)*', 'Rs. 680*'],
+    ['A-2', 'Plain Name', '100'],
+  ];
+  const normalized = buildNormalizedRows(rows, 0, autoDetectMapping(rows[0]), true, {}).rows;
+  assert.equal(normalized[0].sku, 'A-1');
+  assert.equal(normalized[0].name, 'Ibuprofen 400mg (50s, Box)');
+  assert.equal(normalized[0].rawPrice, 'Rs. 680*');
+  assert.equal(normalized[0].basePrice, 680);
+  assert.deepEqual(normalized[0].issues, []);
 });
 
 console.log('sample cleaning');
