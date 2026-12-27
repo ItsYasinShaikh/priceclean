@@ -87,7 +87,7 @@ const cueDefs = [
     step: 2,
     stepLabel: 'STEP 02 · CLEAN & MAP',
     start: null,
-    end: 11.4, // the page finishes scrolling from the mapping grid to the skipped-rows card here
+    end: marks['leaving mapping grid'] ?? 11.4, // page starts scrolling from the mapping grid to skipped rows here
     band: 'Pick the header row — columns map themselves',
     headline: 'Pick the header.<br><em>Columns map.</em>',
     headlineClass: 'small',
@@ -659,7 +659,8 @@ if (audioOnly) {
   await renderCards();
   buildLandscape(soundtrackPath, landscapeOut);
   buildVertical(soundtrackPath, verticalOut);
-  const posterAt = at('load-sample') > 2.2 ? 1.65 : 1.4;
+  // Rest on the Load Sample Data button just before the click: no stray corner cursor.
+  const posterAt = Math.max(1.4, at('load-sample') - 0.3);
   poster(landscapeOut, posterAt, path.join(HERE, 'priceclean-demo-poster.jpg'));
   poster(verticalOut, posterAt, path.join(HERE, 'priceclean-demo-poster-vertical.jpg'));
 }

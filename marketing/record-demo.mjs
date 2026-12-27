@@ -32,10 +32,15 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const clicks = [];
 const marks = [];
 const startedAt = Date.now();
+// Video recording starts when the page is created, not when the browser launches.
+// Wall-clock event times are mapped to video time relative to this moment so the
+// caption/SFX timeline stays aligned even when Chrome takes a few seconds to boot.
+let videoStartWall = startedAt;
 const now = () => (Date.now() - startedAt) / 1000;
 const mark = (label) => {
-  const t = now();
-  marks.push({ label, t });
+  const wall = Date.now();
+  const t = (wall - startedAt) / 1000;
+  marks.push({ label, wall });
   console.log(`${t.toFixed(1).padStart(5)}s  ${label}`);
 };
 
@@ -97,6 +102,7 @@ await context.addInitScript(() => {
   else mount();
 });
 
+videoStartWall = Date.now();
 const page = await context.newPage();
 const downloadPromise = new Promise((resolve) => page.once('download', resolve));
 
@@ -135,7 +141,7 @@ async function glideTo(locator, { duration = 550, settle = 220 } = {}) {
 async function press(locator, { duration = 440, settle = 160, label = 'click' } = {}) {
   await glideTo(locator, { duration, settle });
   await page.mouse.down();
-  clicks.push({ label, t: now() });
+  clicks.push({ label, wall: Date.now() });
   await sleep(70);
   await page.mouse.up();
 }
@@ -216,6 +222,7 @@ try {
   await moveTo(430, 600, 450);
   await sleep(900);
 
+  mark('leaving mapping grid');
   await scrollToTopOf(page.locator('.card').filter({ hasText: 'Auto-skip blank' }).last(), 86, 520);
   await sleep(250);
   await press(byRole('button', /Inspect skipped/), { duration: 360, settle: 140, label: 'inspect-skipped' });
@@ -325,15 +332,25 @@ execFileSync(
   { stdio: 'pipe' },
 );
 
-// The recorder can start a few frames before startedAt; clicks are logged on mouse-down.
-const CAPTURE_LAG_SECONDS = 0.12;
-const toFinal = (rawT) => Math.min(TARGET_SECONDS, Math.max(0, (rawT + CAPTURE_LAG_SECONDS) / speed));
+// Events are logged on wall-clock; convert to seconds into the video file, then
+// apply the same pacing speed-up as the base master.
+const CAPTURE_LAG_SECONDS = 0;
+const toFinal = (wallMs) =>
+  Math.min(TARGET_SECONDS, Math.max(0, (wallMs - videoStartWall) / 1000 - CAPTURE_LAG_SECONDS) / speed);
 const timeline = {
   rawDuration,
   speed,
   targetSeconds: TARGET_SECONDS,
-  clicks: clicks.map((c) => ({ label: c.label, t: Number(toFinal(c.t).toFixed(3)), rawT: Number(c.t.toFixed(3)) })),
-  marks: marks.map((m) => ({ label: m.label, t: Number(toFinal(m.t).toFixed(3)), rawT: Number(m.t.toFixed(3)) })),
+  clicks: clicks.map((c) => ({
+    label: c.label,
+    t: Number(toFinal(c.wall).toFixed(3)),
+    rawT: Number(((c.wall - startedAt) / 1000).toFixed(3)),
+  })),
+  marks: marks.map((m) => ({
+    label: m.label,
+    t: Number(toFinal(m.wall).toFixed(3)),
+    rawT: Number(((m.wall - startedAt) / 1000).toFixed(3)),
+  })),
 };
 fs.writeFileSync(path.join(RAW_DIR, 'timeline.json'), JSON.stringify(timeline, null, 2));
 
